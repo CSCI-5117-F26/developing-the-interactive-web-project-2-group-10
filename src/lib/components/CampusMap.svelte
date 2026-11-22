@@ -1,17 +1,58 @@
 <script lang="ts">
 	import 'leaflet/dist/leaflet.css';
+	import { Layers2, Map as MapIcon, Minus, Plus } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import type { GeoJsonObject } from 'geojson';
-	import type { Map } from 'leaflet';
+	import type { LayerGroup, Map, TileLayer } from 'leaflet';
 
-	const GOPHER_WAY_URL =
+	const GOPHER_WAY_ROUTE_URL =
 		'https://services1.arcgis.com/NEfPUcqTuMvqwoCp/arcgis/rest/services/GW_ROUTE/FeatureServer/4/query?where=1%3D1&outFields=OBJECTID%2CSITE_BUILDING_FLOOR%2CBLDG_NAME_LABEL&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson';
+	const GOPHER_WAY_BUILDINGS_URL =
+		'https://services1.arcgis.com/NEfPUcqTuMvqwoCp/arcgis/rest/services/GW_FP_GROSS_AREA/FeatureServer/8/query?where=1%3D1&outFields=OBJECTID%2CSITE_BUILDING_FLOOR%2CBLDG_NAME_LABEL%2CFLOOR&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson';
+	const GOPHER_WAY_HALLWAYS_URL =
+		'https://services1.arcgis.com/NEfPUcqTuMvqwoCp/arcgis/rest/services/GW_CIRCULATION_AREAS/FeatureServer/7/query?where=1%3D1&outFields=OBJECTID%2CSITE_BUILDING_FLOOR%2CFLOOR&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson';
+	const GOPHER_WAY_DIFFERENT_LEVEL_URL =
+		'https://services1.arcgis.com/NEfPUcqTuMvqwoCp/arcgis/rest/services/GW_PORTION_DIFFERENT_LEVEL/FeatureServer/3/query?where=1%3D1&outFields=OBJECTID%2CSITE_BUILDING_FLOOR%2CBLDG_NAME_LABEL&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson';
 
 	let mapElement: HTMLDivElement;
-	let status = $state<'loading' | 'ready' | 'error'>('loading');
+	let map: Map | undefined;
+	let baseLayer: TileLayer | undefined;
+	let gopherWayLayer: LayerGroup | undefined;
+	let gopherWayStatus = $state<'loading' | 'ready' | 'error'>('loading');
+	let mapReady = $state(false);
+	let isGopherWayMode = $state(false);
+
+	async function fetchGeoJson(url: string): Promise<GeoJsonObject> {
+		const response = await fetch(url);
+		if (!response.ok) {
+			throw new Error(`Map data request failed with status ${response.status}`);
+		}
+
+		return (await response.json()) as GeoJsonObject;
+	}
+
+	function zoomIn() {
+		map?.zoomIn();
+	}
+
+	function zoomOut() {
+		map?.zoomOut();
+	}
+
+	function toggleMapMode() {
+		if (!map || !baseLayer || !gopherWayLayer) return;
+
+		isGopherWayMode = !isGopherWayMode;
+		baseLayer.setOpacity(isGopherWayMode ? 0.24 : 1);
+
+		if (isGopherWayMode) {
+			gopherWayLayer.addTo(map);
+		} else {
+			gopherWayLayer.removeFrom(map);
+		}
+	}
 
 	onMount(() => {
-		let map: Map | undefined;
 		let disposed = false;
 
 		async function initializeMap() {
@@ -20,38 +61,77 @@
 
 				if (disposed) return;
 
+				const campusBounds = L.latLngBounds([44.9665, -93.2495], [44.982, -93.2205]);
+
 				map = L.map(mapElement, {
-					minZoom: 13,
+					maxBounds: campusBounds,
+					maxBoundsViscosity: 1,
+					minZoom: 15,
 					maxZoom: 19,
-					zoomControl: true
+					zoomControl: false
 				}).setView([44.974, -93.234], 16);
 
-				L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+				baseLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 					attribution: '&copy; OpenStreetMap contributors',
-					maxZoom: 19
+					bounds: campusBounds,
+					maxZoom: 19,
+					minZoom: 15
 				}).addTo(map);
 
-				const response = await fetch(GOPHER_WAY_URL);
-				if (!response.ok) {
-					throw new Error(`Gopher Way request failed with status ${response.status}`);
-				}
+				gopherWayLayer = L.layerGroup();
+				mapReady = true;
 
-				const gopherWay = (await response.json()) as GeoJsonObject;
+				const [gopherWayBuildings, gopherWayHallways, differentLevelRoutes, gopherWayRoutes] =
+					await Promise.all([
+						fetchGeoJson(GOPHER_WAY_BUILDINGS_URL),
+						fetchGeoJson(GOPHER_WAY_HALLWAYS_URL),
+						fetchGeoJson(GOPHER_WAY_DIFFERENT_LEVEL_URL),
+						fetchGeoJson(GOPHER_WAY_ROUTE_URL)
+					]);
 
-				if (disposed) return;
+				if (disposed || !gopherWayLayer) return;
 
-				L.geoJSON(gopherWay, {
+				L.geoJSON(gopherWayBuildings, {
+					style: {
+						color: '#f5a800',
+						fillColor: '#ffcc33',
+						fillOpacity: 0.3,
+						opacity: 0.9,
+						weight: 1.5
+					}
+				}).addTo(gopherWayLayer);
+
+				L.geoJSON(gopherWayHallways, {
+					style: {
+						color: '#8f8587',
+						fillColor: '#ffffff',
+						fillOpacity: 0.96,
+						opacity: 0.9,
+						weight: 1
+					}
+				}).addTo(gopherWayLayer);
+
+				L.geoJSON(gopherWayRoutes, {
 					style: {
 						color: '#7a0019',
-						opacity: 0.9,
-						weight: 5
+						opacity: 0.95,
+						weight: 4
 					}
-				}).addTo(map);
+				}).addTo(gopherWayLayer);
 
-				status = 'ready';
+				L.geoJSON(differentLevelRoutes, {
+					style: {
+						color: '#7a0019',
+						dashArray: '4 7',
+						opacity: 0.95,
+						weight: 4
+					}
+				}).addTo(gopherWayLayer);
+
+				gopherWayStatus = 'ready';
 			} catch (error) {
 				console.error('Unable to load the campus map.', error);
-				status = 'error';
+				gopherWayStatus = 'error';
 			}
 		}
 
@@ -60,6 +140,9 @@
 		return () => {
 			disposed = true;
 			map?.remove();
+			map = undefined;
+			baseLayer = undefined;
+			gopherWayLayer = undefined;
 		};
 	});
 </script>
@@ -67,17 +150,64 @@
 <section class="map-card" aria-label="UMN Twin Cities Gopher Way map">
 	<div class="map" bind:this={mapElement}></div>
 
-	<div class="legend" aria-label="Map legend">
-		<span class="legend-line"></span>
-		<span>Gopher Way</span>
+	<div class="control-stack zoom-controls" aria-label="Map zoom controls">
+		<button
+			type="button"
+			onclick={zoomIn}
+			disabled={!mapReady}
+			aria-label="Zoom in"
+			title="Zoom in"
+		>
+			<Plus size={22} strokeWidth={2.25} />
+		</button>
+		<button
+			type="button"
+			onclick={zoomOut}
+			disabled={!mapReady}
+			aria-label="Zoom out"
+			title="Zoom out"
+		>
+			<Minus size={22} strokeWidth={2.25} />
+		</button>
 	</div>
 
-	{#if status === 'loading'}
-		<p class="status" aria-live="polite">Loading Gopher Way data...</p>
-	{:else if status === 'error'}
-		<p class="status status-error" role="alert">
-			The base map is available, but the Gopher Way data could not be loaded.
-		</p>
+	<div class="control-stack layer-controls" aria-label="Map mode">
+		<button
+			type="button"
+			class:active={isGopherWayMode}
+			onclick={toggleMapMode}
+			disabled={!mapReady}
+			aria-label={isGopherWayMode ? 'Show campus map' : 'Show Gopher Way map'}
+			aria-pressed={isGopherWayMode}
+			title={isGopherWayMode ? 'Show campus map' : 'Show Gopher Way map'}
+		>
+			{#if isGopherWayMode}
+				<MapIcon size={21} strokeWidth={2.15} />
+			{:else}
+				<Layers2 size={21} strokeWidth={2.15} />
+			{/if}
+		</button>
+	</div>
+
+	{#if isGopherWayMode}
+		<p class="mode-label">Gopher Way mode</p>
+
+		<div class="legend" aria-label="Gopher Way map legend">
+			<span class="legend-area"></span>
+			<span>Connected buildings</span>
+			<span class="legend-hallway"></span>
+			<span>Indoor hallways</span>
+			<span class="legend-line"></span>
+			<span>Gopher Way route</span>
+			<span class="legend-line legend-line-dashed"></span>
+			<span>Different floor</span>
+		</div>
+
+		{#if gopherWayStatus === 'loading'}
+			<p class="status" aria-live="polite">Loading Gopher Way map...</p>
+		{:else if gopherWayStatus === 'error'}
+			<p class="status status-error" role="alert">The Gopher Way map could not be loaded.</p>
+		{/if}
 	{/if}
 </section>
 
@@ -85,12 +215,12 @@
 	.map-card {
 		position: relative;
 		min-height: 32rem;
-		height: calc(100dvh - 8.5rem);
+		height: 100dvh;
 		overflow: hidden;
-		border: 1px solid #d8d2d3;
-		border-radius: 1.25rem;
+		border: 0;
+		border-radius: 0;
 		background: #e9e6e2;
-		box-shadow: 0 1rem 2.5rem rgb(70 39 45 / 12%);
+		box-shadow: none;
 	}
 
 	.map {
@@ -98,11 +228,87 @@
 		height: 100%;
 	}
 
+	.control-stack,
 	.legend,
+	.mode-label,
 	.status {
 		position: absolute;
 		z-index: 500;
+	}
+
+	.control-stack {
+		display: grid;
+		overflow: hidden;
+		border: 1px solid rgb(122 0 25 / 18%);
+		border-radius: 0.75rem;
+		background: rgb(255 255 255 / 96%);
+		box-shadow: 0 0.35rem 1rem rgb(56 30 36 / 15%);
+	}
+
+	.zoom-controls {
+		top: 1rem;
 		left: 1rem;
+	}
+
+	.layer-controls {
+		top: 1rem;
+		right: 1rem;
+	}
+
+	.mode-label {
+		top: 1rem;
+		right: 4.5rem;
+		margin: 0;
+		padding: 0.7rem 0.9rem;
+		border-radius: 0.7rem;
+		color: #fff;
+		background: #7a0019;
+		box-shadow: 0 0.35rem 1rem rgb(56 30 36 / 15%);
+		font-size: 0.875rem;
+		font-weight: 750;
+	}
+
+	button {
+		display: grid;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		place-items: center;
+		border: 0;
+		border-bottom: 1px solid #e4ddde;
+		color: #5f5557;
+		background: transparent;
+		cursor: pointer;
+	}
+
+	button:last-child {
+		border-bottom: 0;
+	}
+
+	button:hover:not(:disabled) {
+		color: #7a0019;
+		background: #fff4d1;
+	}
+
+	button:focus-visible {
+		position: relative;
+		z-index: 1;
+		outline: 3px solid #ffcc33;
+		outline-offset: -3px;
+	}
+
+	button.active {
+		color: #fff;
+		background: #7a0019;
+	}
+
+	button:disabled {
+		cursor: wait;
+		opacity: 0.5;
+	}
+
+	.legend,
+	.status {
 		margin: 0;
 		border: 1px solid rgb(122 0 25 / 15%);
 		border-radius: 0.7rem;
@@ -112,25 +318,48 @@
 
 	.legend {
 		bottom: 1rem;
-		display: flex;
+		left: 1rem;
+		display: grid;
+		grid-template-columns: auto 1fr;
 		align-items: center;
-		gap: 0.65rem;
+		gap: 0.45rem 0.65rem;
 		padding: 0.65rem 0.8rem;
-		font-size: 0.9rem;
+		font-size: 0.85rem;
 		font-weight: 700;
 	}
 
+	.legend-area,
+	.legend-hallway {
+		width: 1.6rem;
+		height: 0.85rem;
+		border: 1px solid #f5a800;
+		border-radius: 0.2rem;
+		background: rgb(255 204 51 / 45%);
+	}
+
+	.legend-hallway {
+		border-color: #8f8587;
+		background: #fff;
+	}
+
 	.legend-line {
-		width: 2rem;
+		width: 1.6rem;
 		border-top: 0.3rem solid #7a0019;
 		border-radius: 999px;
 	}
 
+	.legend-line-dashed {
+		border-top-style: dashed;
+	}
+
 	.status {
 		top: 1rem;
-		right: 1rem;
+		left: 50%;
+		max-width: calc(100% - 9rem);
 		padding: 0.75rem 1rem;
 		color: #4b4244;
+		text-align: center;
+		transform: translateX(-50%);
 	}
 
 	.status-error {
@@ -138,15 +367,41 @@
 		border-color: rgb(122 0 25 / 30%);
 	}
 
-	@media (max-width: 40rem) {
+	@media (min-width: 30rem) {
 		.map-card {
-			height: calc(100dvh - 7.5rem);
-			min-height: 28rem;
-			border-radius: 1rem;
+			height: calc(100dvh - 2rem);
+			border: 1px solid #d8d2d3;
+			border-radius: 1.25rem;
+			box-shadow: 0 1rem 2.5rem rgb(70 39 45 / 12%);
+		}
+	}
+
+	@media (max-width: 29.999rem) {
+		.control-stack {
+			top: 0.75rem;
+		}
+
+		.zoom-controls {
+			left: 0.75rem;
+		}
+
+		.layer-controls {
+			right: 0.75rem;
+		}
+
+		.mode-label {
+			top: 0.75rem;
+			right: 4.25rem;
 		}
 
 		.status {
-			max-width: calc(100% - 2rem);
+			top: 4.5rem;
+			max-width: calc(100% - 1.5rem);
+		}
+
+		.legend {
+			bottom: 0.75rem;
+			left: 0.75rem;
 		}
 	}
 </style>
