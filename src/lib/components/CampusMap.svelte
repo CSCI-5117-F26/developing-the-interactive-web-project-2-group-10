@@ -158,7 +158,7 @@
 			aria-label="Zoom in"
 			title="Zoom in"
 		>
-			<Plus size={22} strokeWidth={2.25} />
+			<Plus size={26} strokeWidth={2.75} />
 		</button>
 		<button
 			type="button"
@@ -167,7 +167,7 @@
 			aria-label="Zoom out"
 			title="Zoom out"
 		>
-			<Minus size={22} strokeWidth={2.25} />
+			<Minus size={26} strokeWidth={2.75} />
 		</button>
 	</div>
 
@@ -182,9 +182,9 @@
 			title={isGopherWayMode ? 'Show campus map' : 'Show Gopher Way map'}
 		>
 			{#if isGopherWayMode}
-				<MapIcon size={21} strokeWidth={2.15} />
+				<MapIcon size={23} strokeWidth={2.35} />
 			{:else}
-				<Layers2 size={21} strokeWidth={2.15} />
+				<Layers2 size={23} strokeWidth={2.35} />
 			{/if}
 		</button>
 	</div>
@@ -238,11 +238,11 @@
 
 	.control-stack {
 		display: grid;
-		overflow: hidden;
-		border: 1px solid rgb(122 0 25 / 18%);
-		border-radius: 0.75rem;
-		background: rgb(255 255 255 / 96%);
-		box-shadow: 0 0.35rem 1rem rgb(56 30 36 / 15%);
+		gap: 0.25rem;
+		overflow: visible;
+		border: 0;
+		background: transparent;
+		box-shadow: none;
 	}
 
 	.zoom-controls {
@@ -275,31 +275,37 @@
 		padding: 0;
 		place-items: center;
 		border: 0;
-		border-bottom: 1px solid #e4ddde;
-		color: #5f5557;
+		border-radius: 999px;
+		color: #7a0019;
 		background: transparent;
 		cursor: pointer;
+		filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff)
+			drop-shadow(0 -1px #fff);
+		transition:
+			color 140ms ease,
+			transform 140ms ease;
 	}
 
-	button:last-child {
-		border-bottom: 0;
+	button :global(svg) {
+		overflow: visible;
 	}
 
 	button:hover:not(:disabled) {
-		color: #7a0019;
-		background: #fff4d1;
+		color: #520011;
+		background: transparent;
+		transform: scale(1.08);
 	}
 
 	button:focus-visible {
 		position: relative;
 		z-index: 1;
-		outline: 3px solid #ffcc33;
-		outline-offset: -3px;
+		outline: 2px solid rgb(122 0 25 / 75%);
+		outline-offset: 2px;
 	}
 
 	button.active {
-		color: #fff;
-		background: #7a0019;
+		color: #7a0019;
+		background: transparent;
 	}
 
 	button:disabled {
