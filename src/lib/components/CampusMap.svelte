@@ -1,18 +1,14 @@
 <script lang="ts">
 	import 'leaflet/dist/leaflet.css';
-	import { Layers2, Map as MapIcon, Minus, Plus } from '@lucide/svelte';
+	import { Layers2, LoaderCircle, Map as MapIcon, Minus, Plus } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import type { GeoJsonObject } from 'geojson';
 	import type { LayerGroup, Map, TileLayer } from 'leaflet';
 
-	const GOPHER_WAY_ROUTE_URL =
-		'https://services1.arcgis.com/NEfPUcqTuMvqwoCp/arcgis/rest/services/GW_ROUTE/FeatureServer/4/query?where=1%3D1&outFields=OBJECTID%2CSITE_BUILDING_FLOOR%2CBLDG_NAME_LABEL&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson';
-	const GOPHER_WAY_BUILDINGS_URL =
-		'https://services1.arcgis.com/NEfPUcqTuMvqwoCp/arcgis/rest/services/GW_FP_GROSS_AREA/FeatureServer/8/query?where=1%3D1&outFields=OBJECTID%2CSITE_BUILDING_FLOOR%2CBLDG_NAME_LABEL%2CFLOOR&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson';
-	const GOPHER_WAY_HALLWAYS_URL =
-		'https://services1.arcgis.com/NEfPUcqTuMvqwoCp/arcgis/rest/services/GW_CIRCULATION_AREAS/FeatureServer/7/query?where=1%3D1&outFields=OBJECTID%2CSITE_BUILDING_FLOOR%2CFLOOR&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson';
-	const GOPHER_WAY_DIFFERENT_LEVEL_URL =
-		'https://services1.arcgis.com/NEfPUcqTuMvqwoCp/arcgis/rest/services/GW_PORTION_DIFFERENT_LEVEL/FeatureServer/3/query?where=1%3D1&outFields=OBJECTID%2CSITE_BUILDING_FLOOR%2CBLDG_NAME_LABEL&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson';
+	const GOPHER_WAY_ROUTE_URL = '/data/gopher-way/routes.geojson';
+	const GOPHER_WAY_BUILDINGS_URL = '/data/gopher-way/buildings.geojson';
+	const GOPHER_WAY_HALLWAYS_URL = '/data/gopher-way/hallways.geojson';
+	const GOPHER_WAY_DIFFERENT_LEVEL_URL = '/data/gopher-way/different-level.geojson';
 
 	let mapElement: HTMLDivElement;
 	let map: Map | undefined;
@@ -20,6 +16,7 @@
 	let gopherWayLayer: LayerGroup | undefined;
 	let gopherWayStatus = $state<'loading' | 'ready' | 'error'>('loading');
 	let mapReady = $state(false);
+	let baseMapReady = $state(false);
 	let isGopherWayMode = $state(false);
 
 	async function fetchGeoJson(url: string): Promise<GeoJsonObject> {
@@ -52,8 +49,23 @@
 		}
 	}
 
+	function waitForBrowserIdle(): Promise<void> {
+		return new Promise((resolve) => {
+			const requestIdle = Reflect.get(window, 'requestIdleCallback') as
+				((callback: IdleRequestCallback, options?: IdleRequestOptions) => number) | undefined;
+
+			if (typeof requestIdle === 'function') {
+				requestIdle(() => resolve(), { timeout: 1200 });
+				return;
+			}
+
+			window.setTimeout(resolve, 0);
+		});
+	}
+
 	onMount(() => {
 		let disposed = false;
+		let baseMapFallback: number | undefined;
 
 		async function initializeMap() {
 			try {
@@ -76,7 +88,23 @@
 					bounds: campusBounds,
 					maxZoom: 19,
 					minZoom: 15
-				}).addTo(map);
+				});
+
+				const baseMapLoaded = new Promise<void>((resolve) => {
+					let settled = false;
+					const revealBaseMap = () => {
+						if (settled || disposed) return;
+						settled = true;
+						if (baseMapFallback !== undefined) window.clearTimeout(baseMapFallback);
+						baseMapReady = true;
+						resolve();
+					};
+
+					baseLayer?.once('load', revealBaseMap);
+					baseMapFallback = window.setTimeout(revealBaseMap, 3000);
+				});
+
+				baseLayer.addTo(map);
 
 				gopherWayLayer = L.layerGroup();
 				mapReady = true;
@@ -88,6 +116,9 @@
 						fetchGeoJson(GOPHER_WAY_DIFFERENT_LEVEL_URL),
 						fetchGeoJson(GOPHER_WAY_ROUTE_URL)
 					]);
+
+				await baseMapLoaded;
+				await waitForBrowserIdle();
 
 				if (disposed || !gopherWayLayer) return;
 
@@ -139,6 +170,7 @@
 
 		return () => {
 			disposed = true;
+			if (baseMapFallback !== undefined) window.clearTimeout(baseMapFallback);
 			map?.remove();
 			map = undefined;
 			baseLayer = undefined;
@@ -149,6 +181,12 @@
 
 <section class="map-card" aria-label="UMN Twin Cities Gopher Way map">
 	<div class="map" bind:this={mapElement}></div>
+	<div class:loaded={baseMapReady} class="map-loading" aria-hidden={baseMapReady}>
+		<span class="loading-icon" aria-hidden="true">
+			<LoaderCircle size={36} strokeWidth={2.25} />
+		</span>
+		<p>Loading campus map...</p>
+	</div>
 
 	<div class="control-stack zoom-controls" aria-label="Map zoom controls">
 		<button
@@ -226,6 +264,46 @@
 	.map {
 		width: 100%;
 		height: 100%;
+	}
+
+	.map-loading {
+		position: absolute;
+		z-index: 700;
+		inset: 0;
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 0.8rem;
+		color: #7a0019;
+		background:
+			radial-gradient(circle at 50% 42%, rgb(255 204 51 / 34%), transparent 32%),
+			linear-gradient(155deg, #fff8e5 0%, #f4e9ec 100%);
+		transition:
+			opacity 260ms ease,
+			visibility 0s linear 260ms;
+	}
+
+	.map-loading.loaded {
+		visibility: hidden;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.map-loading p {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 750;
+		letter-spacing: 0.01em;
+	}
+
+	.loading-icon {
+		animation: loading-spin 900ms linear infinite;
+	}
+
+	@keyframes loading-spin {
+		to {
+			transform: rotate(360deg);
+		}
 	}
 
 	.control-stack,
