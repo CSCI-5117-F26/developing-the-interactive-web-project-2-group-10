@@ -1,6 +1,14 @@
 <script lang="ts">
 	import 'leaflet/dist/leaflet.css';
-	import { Layers2, LoaderCircle, Map as MapIcon, Minus, Plus } from '@lucide/svelte';
+	import {
+		Layers2,
+		LoaderCircle,
+		LocateFixed,
+		Map as MapIcon,
+		Minus,
+		Plus,
+		Route
+	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import type { GeoJsonObject } from 'geojson';
 	import type { LayerGroup, Map, TileLayer } from 'leaflet';
@@ -227,6 +235,19 @@
 		</button>
 	</div>
 
+	<div class="map-actions" role="group" aria-label="Map actions">
+		<button type="button" disabled aria-label="My location" title="My location">
+			<LocateFixed size={24} strokeWidth={2.25} />
+		</button>
+		<button type="button" disabled>My Routes</button>
+		<button type="button" disabled aria-label="Create route" title="Create route">
+			<span class="add-route-icon" aria-hidden="true">
+				<Route size={24} strokeWidth={2} />
+				<span class="add-route-plus"><Plus size={12} strokeWidth={2.5} /></span>
+			</span>
+		</button>
+	</div>
+
 	{#if isGopherWayMode}
 		<p class="mode-label">Gopher Way mode</p>
 
@@ -307,6 +328,7 @@
 	}
 
 	.control-stack,
+	.map-actions,
 	.legend,
 	.mode-label,
 	.status {
@@ -331,6 +353,55 @@
 	.layer-controls {
 		top: 1rem;
 		right: 1rem;
+	}
+
+	.map-actions {
+		bottom: 1.5rem;
+		left: 50%;
+		display: grid;
+		grid-template-columns: 3.75rem minmax(0, 1fr) 3.75rem;
+		align-items: center;
+		width: calc(100% - 3rem);
+		max-width: 22rem;
+		border-radius: 1rem;
+		background: rgb(122 0 25 / 94%);
+		transform: translateX(-50%);
+	}
+
+	.map-actions button {
+		width: 100%;
+		height: 3.5rem;
+		border-radius: 0;
+		color: #fff;
+		font: inherit;
+		font-weight: 700;
+		filter: none;
+	}
+
+	.map-actions button:disabled {
+		cursor: default;
+		opacity: 1;
+	}
+
+	.map-actions button:nth-child(2) {
+		height: 2rem;
+		border-inline: 1px solid rgb(255 255 255 / 40%);
+	}
+
+	.add-route-icon {
+		position: relative;
+		display: grid;
+		place-items: center;
+	}
+
+	.add-route-plus {
+		position: absolute;
+		top: -0.15rem;
+		right: -0.3rem;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: #7a0019;
 	}
 
 	.mode-label {
@@ -401,7 +472,7 @@
 	}
 
 	.legend {
-		bottom: 1rem;
+		bottom: 5.75rem;
 		left: 1rem;
 		display: grid;
 		grid-template-columns: auto 1fr;
@@ -484,7 +555,7 @@
 		}
 
 		.legend {
-			bottom: 0.75rem;
+			bottom: 5.75rem;
 			left: 0.75rem;
 		}
 	}
