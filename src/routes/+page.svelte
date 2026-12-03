@@ -1,5 +1,6 @@
 <script lang="ts">
-	import CampusMap from '#lib/components/CampusMap.svelte';
+	import { CampusMap } from 'umn-campus-map';
+	import { bundledGopherWaySources } from 'umn-campus-map/gopher-way-data';
 </script>
 
 <svelte:head>
@@ -11,7 +12,7 @@
 </svelte:head>
 
 <main>
-	<CampusMap />
+	<CampusMap gopherWaySources={bundledGopherWaySources} />
 </main>
 
 <style>

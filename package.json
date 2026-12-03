@@ -47,6 +47,7 @@
 	"dependencies": {
 		"@lucide/svelte": "^1.85.0",
 		"leaflet": "^1.9.4",
-		"mongodb": "^7.9.1"
+		"mongodb": "^7.9.1",
+		"umn-campus-map": "https://github.com/nhyo/umn-campus-map/releases/download/v0.8.0/umn-campus-map-0.8.0.tgz"
 	}
 }
