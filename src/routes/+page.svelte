@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { CampusMap } from 'umn-campus-map';
 	import { bundledGopherWaySources } from 'umn-campus-map/gopher-way-data';
+
+	let selectedBuildingId = $state<string | null>(null);
+	let selectedFloor = $state<string | null>(null);
+	let selectedSegmentId = $state<string | null>(null);
 </script>
 
 <svelte:head>
@@ -12,7 +16,13 @@
 </svelte:head>
 
 <main>
-	<CampusMap gopherWaySources={bundledGopherWaySources} />
+	<CampusMap
+		gopherWaySources={bundledGopherWaySources}
+		selectable
+		bind:selectedBuildingId
+		bind:selectedFloor
+		bind:selectedSegmentId
+	/>
 </main>
 
 <style>
