@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { CampusMap } from 'umn-campus-map';
 	import { bundledGopherWaySources } from 'umn-campus-map/gopher-way-data';
+	import MapLegend from '#lib/components/MapLegend.svelte';
+
+	let gopherWayMode = $state(false);
 
 	let selectedBuildingId = $state<string | null>(null);
 	let selectedFloor = $state<string | null>(null);
@@ -13,21 +16,34 @@
 		name="description"
 		content="An interactive preview of the UMN Twin Cities Gopher Way network."
 	/>
+	<meta name="theme-color" content="#7a0019" />
 </svelte:head>
 
 <main>
-	<CampusMap
-		gopherWaySources={bundledGopherWaySources}
-		selectable
-		bind:selectedBuildingId
-		bind:selectedFloor
-		bind:selectedSegmentId
-	/>
+	<div class="map-shell">
+		<CampusMap
+			gopherWaySources={bundledGopherWaySources}
+			variant="fill"
+			showLegend={false}
+			selectable
+			bind:gopherWayMode
+			bind:selectedBuildingId
+			bind:selectedFloor
+			bind:selectedSegmentId
+		/>
+		<MapLegend visible={gopherWayMode} />
+	</div>
 </main>
 
 <style>
 	:global(*) {
 		box-sizing: border-box;
+	}
+
+	:global(html),
+	:global(body) {
+		/* The map handles every drag: no pull-to-refresh or page bounce. */
+		overscroll-behavior: none;
 	}
 
 	:global(body) {
@@ -45,16 +61,28 @@
 			sans-serif;
 	}
 
+	/* Phone first: the map fills the whole screen, portrait or landscape. */
 	main {
 		width: 100%;
-		max-width: 30rem;
-		min-height: 100dvh;
-		margin: 0 auto;
+		height: 100dvh;
 	}
 
-	@media (min-width: 30rem) {
+	.map-shell {
+		position: relative;
+		height: 100%;
+		overflow: hidden;
+	}
+
+	/* Tablets and desktops: a framed card that still uses the whole window. */
+	@media (min-width: 48rem) and (min-height: 30rem) {
 		main {
 			padding: 1rem;
+		}
+
+		.map-shell {
+			border: 1px solid #d8d2d3;
+			border-radius: 1.25rem;
+			box-shadow: 0 1rem 2.5rem rgb(70 39 45 / 12%);
 		}
 	}
 </style>
