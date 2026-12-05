@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { authClient } from '../../lib/auth.client';
+    import { MapPin } from '@lucide/svelte';
 
     let session = authClient.useSession();
 
@@ -19,8 +20,86 @@
     }
 </script>
 
-<button type="submit" class="submit"
-    onclick={async () => {
-    await signIn();
-    }}
-> Sign In wth Google </button>
+<div class="main px-5">
+    <div class="logo">
+        <div class="icon">
+            <MapPin></MapPin>
+        </div>
+        <span>GopherGo</span>
+    </div>
+    <div class="find">Find Your Way, Stay Indoors.</div>
+    <div class="ask">
+        <div>Ask where you want to go,</div>
+        <div>Get the direction,</div>
+        <div>Check in and save.</div>
+    </div>
+    <div class="bottom">
+        <div class="goldy button column"
+            onclick={async () => {
+            await signIn();
+            }}
+        > Sign In </div>
+    </div>
+</div>
+
+<style>
+    :global(html) {
+        background-color: #7A0019;
+    }
+
+    .main {
+        background-color: #7A0019;
+        color: #FFFFFF;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        padding-top: 5vh;
+    }
+
+    .goldy {
+        background-color: #FFDE7A;
+        border: none;
+    }
+
+    .bottom {
+        text-align: center;
+        margin-top: auto;
+        padding-bottom: 24px;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 24px;
+        font-family:'Times New Roman', Times, serif;
+        font-weight: bold;
+        padding: 5px;
+    }
+
+    .icon {
+        background-color: #FFDE7A;
+        color: #7A0019;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+    }
+
+    .find {
+        padding: 5px;
+        font-size: 22px;
+        font-family:'Times New Roman', Times, serif;
+        font-weight: bold;
+        padding-top: 25px;
+    }
+
+    .ask {
+        padding: 5px;
+        padding-top: 15px;
+        font-size: 12px;
+        font-family:'Times New Roman', Times, serif;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+</style>
