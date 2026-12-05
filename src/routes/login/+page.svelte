@@ -96,10 +96,11 @@
     .ask {
         padding: 5px;
         padding-top: 15px;
-        font-size: 12px;
+        font-size: 14px;
         font-family:'Times New Roman', Times, serif;
+        font-weight: bold;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 15px;
     }
 </style>

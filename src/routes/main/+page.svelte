@@ -11,3 +11,9 @@
     })
 </script>
 this is main, hello {user}!
+
+<li><a onclick={
+    async () => {
+        await authClient.signOut();
+        window.location.href = "/";
+    }}>Logout</a></li>
