@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { authClient } from '../../lib/auth.client';
-    import { MapPin } from '@lucide/svelte';
+	import Logo from '../../lib/components/Logo.svelte';
 
     let session = authClient.useSession();
 
     $effect(() => {
         if ($session.data) {
-            goto("/main");
+            goto("/");
         }
     })
 
@@ -21,12 +21,7 @@
 </script>
 
 <div class="main px-5">
-    <div class="logo">
-        <div class="icon">
-            <MapPin></MapPin>
-        </div>
-        <span>GopherGo</span>
-    </div>
+    <Logo></Logo>
     <div class="find">Find Your Way, Stay Indoors.</div>
     <div class="ask">
         <div>Ask where you want to go,</div>
