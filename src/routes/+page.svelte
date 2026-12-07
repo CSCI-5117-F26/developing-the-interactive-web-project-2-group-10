@@ -258,14 +258,9 @@
 		min-width: 0;
 		min-height: 3.25rem;
 		padding: 0 0.95rem;
-		border: 0;
-		border-radius: 999px;
-		color: #5f6368;
-		background: #fff;
-		box-shadow: 0 2px 8px rgb(60 64 67 / 28%);
-		transition:
-			box-shadow 160ms ease,
-			background-color 160ms ease;
+		border-radius: 1rem;
+		color: #7a0019;
+		background: rgb(255 255 255 / 96%);
 	}
 
 	.search-bar input {
@@ -290,8 +285,8 @@
 		padding: 0;
 		border: 0;
 		border-radius: 999px;
-		color: #5f6368;
-		background: transparent;
+		color: #7a0019;
+		background: #f4eef0;
 		cursor: pointer;
 	}
 
@@ -306,29 +301,20 @@
 		text-decoration: none;
 	}
 
-	.profile-trigger:hover {
-		background: #fff7df;
-	}
-
+	.profile-trigger:hover,
 	.clear-search:hover {
-		background: #f1f3f4;
+		background: #fff7df;
 	}
 
 	.profile-trigger:focus-visible,
 	.clear-search:focus-visible,
+	.search-bar:focus-within,
 	.location-button:focus-visible,
 	.new-route-button:focus-visible,
 	.route-card:focus-visible,
 	.all-routes-link:focus-visible {
 		outline: 3px solid rgb(255 222 122 / 90%);
 		outline-offset: 2px;
-	}
-
-	.search-bar:focus-within {
-		outline: 0;
-		box-shadow:
-			0 2px 8px rgb(60 64 67 / 28%),
-			0 0 0 3px rgb(122 0 25 / 18%);
 	}
 
 	.routes-panel {
