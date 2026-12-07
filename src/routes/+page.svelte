@@ -1,12 +1,10 @@
 <script lang="ts">
 	import {
 		ArrowRight,
-		ChevronRight,
 		ChevronDown,
 		ChevronUp,
 		CircleUserRound,
 		LocateFixed,
-		MapPinned,
 		Plus,
 		Route,
 		Search,
@@ -24,12 +22,13 @@
 	let selectedBuildingId = $state<string | null>(null);
 	let selectedFloor = $state<string | null>(null);
 	let selectedSegmentId = $state<string | null>(null);
-	let routesOpen = $state(true);
+	let routesOpen = $state(false);
 
-	const savedRoutes = [
-		{ title: 'Walter Library → Coffman Memorial Union', detail: 'Walking · 12 min' },
-		{ title: 'Northrop → Tate Hall', detail: 'Gopher Way · 8 min' },
-		{ title: 'Home → University Recreation Center', detail: 'Walking · 18 min' }
+	const routeGroups = [
+		{ title: 'Class Schedule', detail: '3 saved' },
+		{ title: 'Study places', detail: '2 saved' },
+		{ title: 'Favorite', detail: '1 saved' },
+		{ title: 'Parking', detail: '1 saved' }
 	];
 
 	$effect(() => {
@@ -104,7 +103,6 @@
 				</div>
 				<div>
 					<h1 id="routes-title">My Routes</h1>
-					<p>Your saved ways around campus</p>
 				</div>
 			</div>
 
@@ -141,17 +139,11 @@
 
 		{#if routesOpen}
 			<div id="routes-list" class="route-list">
-				{#each savedRoutes as savedRoute}
+				{#each routeGroups as routeGroup}
 					<a class="route-card" href="/routes">
-						<span class="route-card-icon" aria-hidden="true">
-							<MapPinned size={18} />
-						</span>
 						<span class="route-card-copy">
-							<strong>{savedRoute.title}</strong>
-							<small>{savedRoute.detail}</small>
-						</span>
-						<span class="route-card-arrow" aria-hidden="true">
-							<ChevronRight size={19} />
+							<strong>{routeGroup.title}</strong>
+							<small>{routeGroup.detail}</small>
 						</span>
 					</a>
 				{/each}
@@ -205,7 +197,7 @@
 	}
 
 	:global(.map-layer .legend) {
-		bottom: 11.5rem;
+		bottom: 1.5rem;
 	}
 
 	.topbar {
@@ -323,19 +315,23 @@
 	}
 
 	.routes-panel {
-		position: absolute;
-		bottom: 1rem;
-		left: 50%;
-		z-index: 650;
-		width: min(45rem, calc(100% - 2rem));
-		max-height: min(47vh, 25rem);
-		transform: translateX(-50%);
-		overflow: auto;
+		position: relative;
+		order: 1;
+		flex: 0 0 auto;
+		width: 100%;
+		max-height: min(45vh, 25rem);
+		overflow-y: auto;
 		padding: 1rem;
-		border: 1px solid rgb(122 0 25 / 15%);
-		border-radius: 1.35rem;
+		border-top: 1px solid rgb(122 0 25 / 15%);
+		border-radius: 1.35rem 1.35rem 0 0;
 		background: rgb(255 255 255 / 97%);
-		box-shadow: 0 1rem 2.5rem rgb(56 30 36 / 22%);
+		box-shadow: 0 -0.5rem 1.5rem rgb(56 30 36 / 15%);
+	}
+
+	.routes-heading,
+	.route-list {
+		width: min(100%, 76rem);
+		margin: 0 auto;
 	}
 
 	.routes-heading {
@@ -378,12 +374,6 @@
 		color: #211a1c;
 		font-size: 1.05rem;
 		font-weight: 800;
-	}
-
-	.routes-title-wrap p {
-		margin: 0.15rem 0 0;
-		color: #8d8083;
-		font-size: 0.75rem;
 	}
 
 	.routes-actions {
@@ -453,32 +443,25 @@
 
 	.route-list {
 		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0.5rem;
 		padding-top: 0.75rem;
 	}
 
 	.route-card {
-		gap: 0.7rem;
+		display: flex;
+		min-height: 7rem;
 		min-width: 0;
-		padding: 0.65rem 0.55rem;
-		border-radius: 0.8rem;
+		align-items: flex-end;
+		padding: 1rem;
+		border-radius: 1rem;
 		color: #211a1c;
+		background: #e3c7c8;
 		text-decoration: none;
 	}
 
 	.route-card:hover {
-		background: #fff7df;
-	}
-
-	.route-card-icon {
-		display: grid;
-		flex: 0 0 auto;
-		place-items: center;
-		width: 2rem;
-		height: 2rem;
-		border-radius: 0.65rem;
-		color: #7a0019;
-		background: #f8ecee;
+		background: #d9b8ba;
 	}
 
 	.route-card-copy {
@@ -495,21 +478,19 @@
 	}
 
 	.route-card-copy strong {
-		font-size: 0.84rem;
+		color: #66595b;
+		font-size: 1rem;
+		line-height: 1.15;
 	}
 
 	.route-card-copy small {
-		color: #8d8083;
-		font-size: 0.72rem;
-	}
-
-	.route-card-arrow {
-		flex: 0 0 auto;
-		margin-left: auto;
-		color: #a79a9d;
+		color: #fff;
+		font-size: 0.9rem;
+		font-weight: 700;
 	}
 
 	.all-routes-link {
+		grid-column: 1 / -1;
 		justify-content: center;
 		gap: 0.35rem;
 		padding-top: 0.45rem;
@@ -557,11 +538,9 @@
 		}
 
 		.routes-panel {
-			bottom: 0.65rem;
-			width: calc(100% - 1.3rem);
 			max-height: min(52vh, 23rem);
-			padding: 0.85rem;
-			border-radius: 1.15rem;
+			padding: 0.85rem 0.65rem 1rem;
+			border-radius: 1.15rem 1.15rem 0 0;
 		}
 
 		.routes-heading {
@@ -582,7 +561,7 @@
 		}
 
 		:global(.map-layer .legend) {
-			bottom: 14.5rem;
+			bottom: 1rem;
 		}
 	}
 
