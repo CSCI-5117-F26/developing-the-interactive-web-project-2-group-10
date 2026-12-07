@@ -25,10 +25,10 @@
 	let routesOpen = $state(false);
 
 	const routeGroups = [
-		{ title: 'Class Schedule', detail: '3 saved' },
-		{ title: 'Study places', detail: '2 saved' },
-		{ title: 'Favorite', detail: '1 saved' },
-		{ title: 'Parking', detail: '1 saved' }
+		{ title: 'Route1', detail: '3 mins' },
+		{ title: 'Route2', detail: '12 mins' },
+		{ title: 'Route3', detail: '15 mins' },
+		{ title: 'Route4', detail: '11 mins' }
 	];
 
 	$effect(() => {
@@ -139,13 +139,17 @@
 
 		{#if routesOpen}
 			<div id="routes-list" class="route-list">
-				{#each routeGroups as routeGroup}
-					<a class="route-card" href="/routes">
+				{#each routeGroups as routeGroup (routeGroup.title)}
+					<button
+						type="button"
+						class="route-card"
+						aria-label={'Show ' + routeGroup.title + ' routes'}
+					>
 						<span class="route-card-copy">
 							<strong>{routeGroup.title}</strong>
 							<small>{routeGroup.detail}</small>
 						</span>
-					</a>
+					</button>
 				{/each}
 				<a class="all-routes-link" href="/routes">
 					<span>View all routes</span>
@@ -219,8 +223,7 @@
 		margin: 0 auto;
 	}
 
-	.profile-trigger,
-	.search-bar {
+	.profile-trigger {
 		border: 1px solid rgb(122 0 25 / 13%);
 		box-shadow: 0 0.5rem 1.5rem rgb(56 30 36 / 16%);
 	}
@@ -255,9 +258,14 @@
 		min-width: 0;
 		min-height: 3.25rem;
 		padding: 0 0.95rem;
-		border-radius: 1rem;
-		color: #7a0019;
-		background: rgb(255 255 255 / 96%);
+		border: 0;
+		border-radius: 999px;
+		color: #5f6368;
+		background: #fff;
+		box-shadow: 0 2px 8px rgb(60 64 67 / 28%);
+		transition:
+			box-shadow 160ms ease,
+			background-color 160ms ease;
 	}
 
 	.search-bar input {
@@ -282,8 +290,8 @@
 		padding: 0;
 		border: 0;
 		border-radius: 999px;
-		color: #7a0019;
-		background: #f4eef0;
+		color: #5f6368;
+		background: transparent;
 		cursor: pointer;
 	}
 
@@ -298,20 +306,29 @@
 		text-decoration: none;
 	}
 
-	.profile-trigger:hover,
-	.clear-search:hover {
+	.profile-trigger:hover {
 		background: #fff7df;
+	}
+
+	.clear-search:hover {
+		background: #f1f3f4;
 	}
 
 	.profile-trigger:focus-visible,
 	.clear-search:focus-visible,
-	.search-bar:focus-within,
 	.location-button:focus-visible,
 	.new-route-button:focus-visible,
 	.route-card:focus-visible,
 	.all-routes-link:focus-visible {
 		outline: 3px solid rgb(255 222 122 / 90%);
 		outline-offset: 2px;
+	}
+
+	.search-bar:focus-within {
+		outline: 0;
+		box-shadow:
+			0 2px 8px rgb(60 64 67 / 28%),
+			0 0 0 3px rgb(122 0 25 / 18%);
 	}
 
 	.routes-panel {
@@ -454,10 +471,14 @@
 		min-width: 0;
 		align-items: flex-end;
 		padding: 1rem;
+		border: 0;
 		border-radius: 1rem;
 		color: #211a1c;
 		background: #e3c7c8;
+		cursor: pointer;
+		font: inherit;
 		text-decoration: none;
+		text-align: left;
 	}
 
 	.route-card:hover {
