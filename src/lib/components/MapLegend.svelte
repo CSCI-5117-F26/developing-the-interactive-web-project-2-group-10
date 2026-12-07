@@ -1,13 +1,20 @@
 <script lang="ts">
 	import { ChevronUp } from '@lucide/svelte';
 	import { onMount } from 'svelte';
+	import {
+		Collapsible,
+		CollapsibleContent,
+		CollapsibleTrigger
+	} from '#lib/components/ui/collapsible/index.js';
+	import { cn } from '#lib/utils.js';
 
 	interface Props {
 		/** Show the legend (Gopher Way mode). The open / folded state is kept while hidden. */
 		visible: boolean;
+		class?: string;
 	}
 
-	let { visible }: Props = $props();
+	let { visible, class: className }: Props = $props();
 
 	// Phones and short screens start folded so the legend does not cover the map.
 	const COMPACT_SCREEN = '(max-width: 29.999rem), (max-height: 37.5rem)';
@@ -20,142 +27,43 @@
 </script>
 
 {#if visible}
-	<div class="legend" class:open role="group" aria-label="Gopher Way map legend">
-		<div class="items" id="{id}-items" hidden={!open}>
-			<span class="swatch area"></span>
+	<Collapsible
+		bind:open
+		class={cn(
+			'absolute bottom-6 left-3 z-[500] flex max-w-[calc(100%_-_1.5rem)] flex-col rounded-[1.4rem] border border-primary/15 bg-white/[.95] text-[.85rem] font-bold text-[#211a1c] shadow-[0_0.35rem_1rem_rgb(56_30_36_/_12%)] sm:left-4 sm:max-w-[calc(100%_-_2rem)]',
+			open && 'rounded-[.9rem]',
+			className
+		)}
+		role="group"
+		aria-label="Gopher Way map legend"
+	>
+		<CollapsibleContent
+			id={id + '-items'}
+			class="grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 px-3.5 pt-3 pb-1"
+		>
+			<span class="h-3.5 w-6 rounded-[.2rem] border border-[#f5a800] bg-[#ffcc33]/45"></span>
 			<span>Connected buildings</span>
-			<span class="swatch hallway"></span>
+			<span class="h-3.5 w-6 rounded-[.2rem] border border-[#8f8587] bg-white"></span>
 			<span>Indoor hallways</span>
-			<span class="swatch line"></span>
+			<span class="h-0 w-6 rounded-full border-t-[.3rem] border-primary"></span>
 			<span>Gopher Way route</span>
-			<span class="swatch line dashed"></span>
+			<span class="h-0 w-6 rounded-full border-t-[.3rem] border-dashed border-primary"></span>
 			<span>Different floor</span>
-		</div>
+		</CollapsibleContent>
 		<!-- The toggle stays at the bottom, so the same spot opens and closes it. -->
-		<button
-			type="button"
-			class="toggle"
+		<CollapsibleTrigger
+			class="flex min-h-11 items-center justify-between gap-1.5 rounded-[inherit] bg-transparent px-3.5 pl-4 font-[inherit] font-bold text-primary transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
 			aria-expanded={open}
 			aria-controls="{id}-items"
 			title={open ? 'Hide legend' : 'Show legend'}
-			onclick={() => (open = !open)}
 		>
 			<span>Legend</span>
-			<span class="chevron" aria-hidden="true"><ChevronUp size={18} strokeWidth={2.5} /></span>
-		</button>
-	</div>
+			<span
+				class={cn('grid transition-transform motion-reduce:transition-none', open && 'rotate-180')}
+				aria-hidden="true"
+			>
+				<ChevronUp size={18} strokeWidth={2.5} />
+			</span>
+		</CollapsibleTrigger>
+	</Collapsible>
 {/if}
-
-<style>
-	/* Phone first: lines up with the map's zoom buttons, clear of the attribution. */
-	.legend {
-		position: absolute;
-		z-index: 500;
-		bottom: 1.5rem;
-		left: 0.75rem;
-		display: flex;
-		max-width: calc(100% - 1.5rem);
-		flex-direction: column;
-		border: 1px solid rgb(122 0 25 / 15%);
-		border-radius: 1.4rem;
-		color: #211a1c;
-		background: rgb(255 255 255 / 95%);
-		box-shadow: 0 0.35rem 1rem rgb(56 30 36 / 12%);
-		font-size: 0.85rem;
-		font-weight: 700;
-	}
-
-	.legend.open {
-		border-radius: 0.9rem;
-	}
-
-	.items {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		align-items: center;
-		gap: 0.45rem 0.65rem;
-		padding: 0.75rem 0.85rem 0.25rem;
-	}
-
-	.items[hidden] {
-		display: none;
-	}
-
-	.swatch {
-		width: 1.6rem;
-	}
-
-	.area,
-	.hallway {
-		height: 0.85rem;
-		border: 1px solid #f5a800;
-		border-radius: 0.2rem;
-		background: rgb(255 204 51 / 45%);
-	}
-
-	.hallway {
-		border-color: #8f8587;
-		background: #fff;
-	}
-
-	.line {
-		border-top: 0.3rem solid #7a0019;
-		border-radius: 999px;
-	}
-
-	.dashed {
-		border-top-style: dashed;
-	}
-
-	.toggle {
-		display: flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.4rem;
-		padding: 0 0.7rem 0 0.95rem;
-		border: 0;
-		border-radius: inherit;
-		color: #7a0019;
-		background: transparent;
-		cursor: pointer;
-		font: inherit;
-		font-weight: 750;
-		touch-action: manipulation;
-		-webkit-tap-highlight-color: transparent;
-	}
-
-	.toggle:focus-visible {
-		outline: 2px solid rgb(122 0 25 / 75%);
-		outline-offset: 2px;
-	}
-
-	.chevron {
-		display: grid;
-		transition: transform 160ms ease;
-	}
-
-	.open .chevron {
-		transform: rotate(180deg);
-	}
-
-	@media (hover: hover) {
-		.toggle:hover {
-			color: #520011;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.chevron {
-			transition: none;
-		}
-	}
-
-	/* Same spacing as the map's own controls on larger screens. */
-	@media (min-width: 30rem) {
-		.legend {
-			left: 1rem;
-			max-width: calc(100% - 2rem);
-		}
-	}
-</style>

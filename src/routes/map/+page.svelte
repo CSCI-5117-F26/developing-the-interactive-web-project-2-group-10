@@ -19,8 +19,10 @@
 	<meta name="theme-color" content="#7a0019" />
 </svelte:head>
 
-<main>
-	<div class="map-shell">
+<main class="h-dvh w-full overscroll-none bg-[#e9e6e2] p-0 text-[#211a1c] md:p-4">
+	<div
+		class="relative h-full overflow-hidden md:rounded-2xl md:border md:border-[#d8d2d3] md:shadow-[0_1rem_2.5rem_rgb(70_39_45_/_12%)]"
+	>
 		<CampusMap
 			gopherWaySources={bundledGopherWaySources}
 			variant="fill"
@@ -34,55 +36,3 @@
 		<MapLegend visible={gopherWayMode} />
 	</div>
 </main>
-
-<style>
-	:global(*) {
-		box-sizing: border-box;
-	}
-
-	:global(html),
-	:global(body) {
-		/* The map handles every drag: no pull-to-refresh or page bounce. */
-		overscroll-behavior: none;
-	}
-
-	:global(body) {
-		margin: 0;
-		min-width: 320px;
-		color: #211a1c;
-		background: #e9e6e2;
-		font-family:
-			Inter,
-			ui-sans-serif,
-			system-ui,
-			-apple-system,
-			BlinkMacSystemFont,
-			'Segoe UI',
-			sans-serif;
-	}
-
-	/* Phone first: the map fills the whole screen, portrait or landscape. */
-	main {
-		width: 100%;
-		height: 100dvh;
-	}
-
-	.map-shell {
-		position: relative;
-		height: 100%;
-		overflow: hidden;
-	}
-
-	/* Tablets and desktops: a framed card that still uses the whole window. */
-	@media (min-width: 48rem) and (min-height: 30rem) {
-		main {
-			padding: 1rem;
-		}
-
-		.map-shell {
-			border: 1px solid #d8d2d3;
-			border-radius: 1.25rem;
-			box-shadow: 0 1rem 2.5rem rgb(70 39 45 / 12%);
-		}
-	}
-</style>
