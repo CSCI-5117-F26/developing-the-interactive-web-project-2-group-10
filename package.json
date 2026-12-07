@@ -55,6 +55,6 @@
 		"lucide": "^1.88.0",
 		"lucide-svelte": "^1.0.1",
 		"mongodb": "^7.9.1",
-		"umn-campus-map": "https://github.com/nhyo/umn-campus-map/releases/download/v0.8.0/umn-campus-map-0.8.0.tgz"
+		"umn-campus-map": "https://github.com/nhyo/umn-campus-map/releases/download/v0.9.0/umn-campus-map-0.9.0.tgz"
 	}
 }

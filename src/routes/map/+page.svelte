@@ -26,6 +26,7 @@
 		<CampusMap
 			gopherWaySources={bundledGopherWaySources}
 			variant="fill"
+			maxZoom={21}
 			showLegend={false}
 			selectable
 			bind:gopherWayMode
