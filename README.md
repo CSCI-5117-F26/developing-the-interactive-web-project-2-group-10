@@ -6,7 +6,7 @@ CSCI 5117, Fall 2026, [assignment description](https://canvas.umn.edu/courses/57
 
 * Team Name: Peter Parkers
 * App Name: TODO
-* App Link: [<https://TODO.com/>](https://developing-the-interactive-web-proj.vercel.app/)
+* App Link: ([https://developing-the-interactive-web-proj.vercel.app/](https://developing-the-interactive-web-proj.vercel.app/))
 
 ### Students
 
