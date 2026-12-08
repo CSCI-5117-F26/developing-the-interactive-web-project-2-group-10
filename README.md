@@ -14,7 +14,7 @@ CSCI 5117, Fall 2026, [assignment description](https://canvas.umn.edu/courses/57
 * Kelvin Pang, pang0161
 * Salman Hussein, husse347
 * Xuan Gu, ehrma055
-* Donald Huynh, huynh338@umn.edu
+* Donald Huynh, huynh338
 
 
 ## Key Features
