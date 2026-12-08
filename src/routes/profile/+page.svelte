@@ -5,13 +5,8 @@
 	let avatarFailed = $state(false);
 	let isLoggingOut = $state(false);
 
-	const profile = {
-		username: 'Peter Parker',
-		followers: 128,
-	};
-
 	let session = authClient.useSession();
-	let displayName = $derived($session.data?.user.name ?? profile.username);
+	let displayName = $derived($session.data?.user.name ?? "Not logged in");
 	let avatarUrl = $derived(!avatarFailed ? ($session.data?.user.image ?? null) : null);
 
 	const logout = async () => {
