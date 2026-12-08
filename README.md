@@ -87,3 +87,8 @@ relied on external code, expertise, or anything else, please disclose that
 here:**
 
 ...
+
+
+## Campus Map Integration
+
+* [`umn-campus-map`](https://github.com/nhyo/umn-campus-map): Provides map-related content for the application.
