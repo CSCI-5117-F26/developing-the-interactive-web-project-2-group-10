@@ -54,6 +54,11 @@
     .goldy {
         background-color: #FFDE7A;
         border: none;
+        height: 8vh;
+        border-radius: 10px;
+        align-content: center;
+        color: black;
+        font-weight: 500;
     }
 
     .bottom {
