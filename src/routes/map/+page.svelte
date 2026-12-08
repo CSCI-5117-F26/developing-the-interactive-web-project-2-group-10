@@ -1,7 +1,11 @@
 <script lang="ts">
-	import { CampusMap } from 'umn-campus-map';
+	import { CampusMap, ROUTE_MODE_COLORS, type CampusMapIndex } from 'umn-campus-map';
 	import { bundledGopherWaySources } from 'umn-campus-map/gopher-way-data';
-	import MapLegend from '../../lib/components/MapLegend.svelte';
+	import { getBuildingInfo } from 'umn-campus-map/building-info';
+	import { loadRouteGraph, planHybridRoute, type PlannedRoute } from 'umn-campus-map/routing';
+
+	void [CampusMap, ROUTE_MODE_COLORS, bundledGopherWaySources, getBuildingInfo, loadRouteGraph, planHybridRoute];
+	export type { CampusMapIndex, PlannedRoute };
 
 	let gopherWayMode = $state(false);
 
