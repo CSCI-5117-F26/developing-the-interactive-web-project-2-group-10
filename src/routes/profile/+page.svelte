@@ -8,14 +8,6 @@
 	const profile = {
 		username: 'Peter Parker',
 		followers: 128,
-		posts: [
-			{ title: 'Campus morning', likes: 24 },
-			{ title: 'A walk through campus', likes: 42 },
-			{ title: 'Study spot', likes: 18 },
-			{ title: 'Golden hour', likes: 36 },
-			{ title: 'Weekend on campus', likes: 31 },
-			{ title: 'Late afternoon', likes: 27 }
-		]
 	};
 
 	let session = authClient.useSession();
@@ -56,32 +48,6 @@
 			</div>
 
 			<h1 id="profile-title">{displayName}</h1>
-			<p class="profile-stats" aria-label="Profile statistics">
-				<span>{profile.followers}</span> followers
-				<span class="stat-divider" aria-hidden="true">|</span>
-				<span>{profile.posts.length}</span> videos
-			</p>
-		</section>
-
-		<section class="video-section" aria-labelledby="video-heading">
-			<div class="section-heading">
-				<h2 id="video-heading">Videos</h2>
-				<span>{profile.posts.length}</span>
-			</div>
-
-			<div class="video-grid">
-				{#each profile.posts as post}
-					<a class="video-card" href="/routes" aria-label={`Open ${post.title}`}>
-						<div class="video-thumbnail">
-							<span class="video-label">{post.title}</span>
-							<span class="like-count">
-								<Heart size={16} strokeWidth={2.2} fill="currentColor" aria-hidden="true" />
-								{post.likes}
-							</span>
-						</div>
-					</a>
-				{/each}
-			</div>
 		</section>
 
 		<div class="logout-wrap">
@@ -237,11 +203,6 @@
 		color: #b2a5a7;
 	}
 
-	.video-section {
-		margin: clamp(2.5rem, 6vw, 4rem) auto 0;
-		max-width: 66rem;
-	}
-
 	.section-heading {
 		display: flex;
 		align-items: baseline;
@@ -260,51 +221,12 @@
 		font-size: 0.9rem;
 	}
 
-	.video-grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.25rem;
-	}
-
-	.video-card {
-		min-width: 0;
-		color: inherit;
-		text-decoration: none;
-	}
-
-	.video-thumbnail {
-		position: relative;
-		aspect-ratio: 1 / 1;
-		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
-		overflow: hidden;
-		padding: 0.9rem;
-		border-radius: 0.9rem;
-		background: #e5e5e5;
-		box-shadow: 0 0.5rem 1.5rem rgb(56 30 36 / 12%);
-		transition:
-			transform 180ms ease,
-			box-shadow 180ms ease;
-	}
-
-	.video-card:hover .video-thumbnail,
-	.video-card:focus-visible .video-thumbnail {
-		box-shadow: 0 0.8rem 1.8rem rgb(56 30 36 / 22%);
-		transform: translateY(-4px);
-	}
-
-	.video-label,
 	.like-count {
 		position: relative;
 		z-index: 1;
 		color: #66595b;
 		font-size: 0.86rem;
 		font-weight: 700;
-	}
-
-	.video-label {
-		max-width: 70%;
 	}
 
 	.like-count {
@@ -323,15 +245,5 @@
 			padding: 4.75rem 1rem 3rem;
 		}
 
-		.video-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 0.9rem;
-		}
-	}
-
-	@media (max-width: 25rem) {
-		.video-grid {
-			grid-template-columns: 1fr;
-		}
 	}
 </style>
