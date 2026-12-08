@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowLeft, Heart, LogOut, UserRound } from '@lucide/svelte';
+	import { ArrowLeft, LogOut, UserRound } from '@lucide/svelte';
 	import { authClient } from '../../lib/auth.client';
 
 	let avatarFailed = $state(false);
