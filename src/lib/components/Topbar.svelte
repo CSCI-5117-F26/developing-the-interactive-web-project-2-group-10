@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { CircleUserRound, Search, X } from '@lucide/svelte';
+	import { authClient } from '../../lib/auth.client';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import Logo from './Logo.svelte';
@@ -9,6 +10,9 @@
 	}
 
 	let { searchQuery = $bindable('') }: Props = $props();
+	let session = authClient.useSession();
+	let avatarFailed = $state(false);
+	let avatarUrl = $derived(!avatarFailed ? ($session.data?.user.image ?? null) : null);
 </script>
 
 <header
@@ -57,7 +61,20 @@
 				aria-label="Open profile"
 				title="Profile"
 			>
-				<CircleUserRound class="size-[29px]" size={29} strokeWidth={1.8} />
+				{#if avatarUrl}
+					<img
+						class="size-[29px] rounded-full border-2 border-white object-cover shadow-[0_0_0_1px_rgb(122_0_25_/_24%),0_1px_3px_rgb(0_0_0_/_18%)]"
+						src={avatarUrl}
+						alt="Profile"
+						onerror={() => (avatarFailed = true)}
+					/>
+				{:else}
+					<CircleUserRound
+						class="size-[29px] rounded-full border-2 border-white p-0.5 ring-1 ring-primary/25"
+						size={29}
+						strokeWidth={1.8}
+					/>
+				{/if}
 			</Button>
 		</form>
 	</div>
