@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { ArrowLeft, Heart, UserRound } from '@lucide/svelte';
+	import { ArrowLeft, Heart, LogOut, UserRound } from '@lucide/svelte';
 	import { authClient } from '../../lib/auth.client';
 
 	let avatarFailed = $state(false);
+	let isLoggingOut = $state(false);
 
 	const profile = {
 		username: 'Peter Parker',
@@ -20,6 +21,12 @@
 	let session = authClient.useSession();
 	let displayName = $derived($session.data?.user.name ?? profile.username);
 	let avatarUrl = $derived(!avatarFailed ? ($session.data?.user.image ?? null) : null);
+
+	const logout = async () => {
+		isLoggingOut = true;
+		await authClient.signOut();
+		window.location.href = '/login';
+	};
 </script>
 
 <svelte:head>
@@ -76,6 +83,13 @@
 				{/each}
 			</div>
 		</section>
+
+		<div class="logout-wrap">
+			<button class="logout-button" type="button" disabled={isLoggingOut} onclick={logout}>
+				<LogOut size={18} strokeWidth={2} aria-hidden="true" />
+				{isLoggingOut ? 'Logging out...' : 'Log out'}
+			</button>
+		</div>
 	</main>
 </div>
 
@@ -164,6 +178,46 @@
 		font-size: clamp(1.8rem, 4vw, 2.45rem);
 		font-weight: 750;
 		letter-spacing: -0.035em;
+	}
+
+	.logout-wrap {
+		display: flex;
+		justify-content: center;
+		margin-top: 3.5rem;
+	}
+
+	.logout-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-width: 9rem;
+		padding: 0.7rem 1.25rem;
+		border: 1px solid #7a0019;
+		border-radius: 999px;
+		background: transparent;
+		color: #7a0019;
+		font: inherit;
+		font-size: 0.95rem;
+		font-weight: 700;
+		cursor: pointer;
+		transition:
+			background 160ms ease,
+			color 160ms ease,
+			transform 160ms ease;
+	}
+
+	.logout-button:hover:not(:disabled),
+	.logout-button:focus-visible:not(:disabled) {
+		background: #7a0019;
+		color: #ffffff;
+		outline: none;
+		transform: translateY(-2px);
+	}
+
+	.logout-button:disabled {
+		cursor: wait;
+		opacity: 0.65;
 	}
 
 	.profile-stats {
