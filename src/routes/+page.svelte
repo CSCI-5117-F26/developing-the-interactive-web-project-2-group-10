@@ -22,7 +22,7 @@
 	];
 
 	$effect(() => {
-		if (!$session.data) {
+		if (!$session.isPending && !$session.data) {
 			window.location.href = '/login';
 		}
 	});
