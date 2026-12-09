@@ -1,18 +1,11 @@
 <script lang="ts">
 	import { dev } from '$app/env';
 	import { authClient } from '../lib/auth.client';
-	import MapLegend from '../lib/components/MapLegend.svelte';
 	import RoutesPanel from '../lib/components/RoutesPanel.svelte';
 	import Topbar from '../lib/components/Topbar.svelte';
-	import { CampusMap } from 'umn-campus-map';
-	import { bundledGopherWaySources } from 'umn-campus-map/gopher-way-data';
 
 	let session = authClient.useSession();
 	let searchQuery = $state('');
-	let gopherWayMode = $state(false);
-	let selectedBuildingId = $state<string | null>(null);
-	let selectedFloor = $state<string | null>(null);
-	let selectedSegmentId = $state<string | null>(null);
 	let routesOpen = $state(false);
 
 	const routeGroups = [
@@ -41,18 +34,7 @@
 	class="relative flex h-dvh min-h-135 w-full flex-col overflow-hidden bg-[#e9e6e2] text-[#211a1c]"
 >
 	<div class="relative min-h-0 flex-1">
-		<CampusMap
-			gopherWaySources={bundledGopherWaySources}
-			variant="fill"
-			maxZoom={21}
-			showLegend={false}
-			selectable
-			bind:gopherWayMode
-			bind:selectedBuildingId
-			bind:selectedFloor
-			bind:selectedSegmentId
-		/>
-		<MapLegend visible={gopherWayMode} class="max-[38rem]:bottom-4" />
+		<p>Map feature temporarily unavailable.</p>
 	</div>
 
 	<Topbar bind:searchQuery />
