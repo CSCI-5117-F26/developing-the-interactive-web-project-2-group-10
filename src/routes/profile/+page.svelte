@@ -22,14 +22,14 @@
 </svelte:head>
 
 <div class="profile-shell">
-	<a class="back-link" href="/" aria-label="Back to homepage" title="Back to homepage">
-		<ArrowLeft size={25} strokeWidth={1.8} aria-hidden="true" />
+	<a class="back-link" href="/" title="Back to homepage">
+		<ArrowLeft size={25} strokeWidth={1.8} />
 	</a>
 
 	<main class="profile-page">
-		<section class="profile-header" aria-labelledby="profile-title">
+		<section class="profile-header">
 			<div class="avatar-wrap">
-				<div class="avatar" aria-label={`${displayName}'s profile picture`}>
+				<div class="avatar">
 					{#if avatarUrl}
 						<img
 							src={avatarUrl}
@@ -37,7 +37,7 @@
 							onerror={() => (avatarFailed = true)}
 						/>
 					{:else}
-						<UserRound size={82} strokeWidth={1.4} aria-hidden="true" />
+						<UserRound size={82} strokeWidth={1.4} />
 					{/if}
 				</div>
 			</div>
@@ -47,7 +47,7 @@
 
 		<div class="logout-wrap">
 			<button class="logout-button" type="button" disabled={isLoggingOut} onclick={logout}>
-				<LogOut size={18} strokeWidth={2} aria-hidden="true" />
+				<LogOut size={18} strokeWidth={2} />
 				{isLoggingOut ? 'Logging out...' : 'Log out'}
 			</button>
 		</div>

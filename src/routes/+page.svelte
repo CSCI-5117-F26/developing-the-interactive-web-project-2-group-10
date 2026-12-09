@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dev } from '$app/env';
 	import { authClient } from '../lib/auth.client';
 	import MapLegend from '../lib/components/MapLegend.svelte';
 	import RoutesPanel from '../lib/components/RoutesPanel.svelte';
@@ -22,7 +23,7 @@
 	];
 
 	$effect(() => {
-		if (!$session.isPending && !$session.data) {
+		if (!dev && !$session.isPending && !$session.data) {
 			window.location.href = '/login';
 		}
 	});
