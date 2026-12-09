@@ -39,7 +39,7 @@
 <main
 	class="relative flex h-dvh min-h-135 w-full flex-col overflow-hidden bg-[#e9e6e2] text-[#211a1c]"
 >
-	<div class="relative min-h-0 flex-1" aria-label="University of Minnesota campus map">
+	<div class="relative min-h-0 flex-1">
 		<CampusMap
 			gopherWaySources={bundledGopherWaySources}
 			variant="fill"

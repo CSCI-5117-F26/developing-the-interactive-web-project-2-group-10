@@ -29,7 +29,6 @@
 			className
 		)}
 		role="group"
-		aria-label="Gopher Way map legend"
 	>
 		<CollapsibleContent
 			id={id + '-items'}
@@ -46,14 +45,11 @@
 		</CollapsibleContent>
 		<CollapsibleTrigger
 			class="flex min-h-11 items-center justify-between gap-1.5 rounded-[inherit] bg-transparent px-3.5 pl-4 font-[inherit] font-bold text-primary transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-			aria-expanded={open} //thinking about delete the justify-between?
-			aria-controls="{id}-items"
 			title={open ? 'Hide legend' : 'Show legend'}
 		>
 			<span>Legend</span>
 			<span
 				class={cn('grid transition-transform', open && 'rotate-180')}
-				aria-hidden="true"
 			>
 				<ChevronUp size={18} strokeWidth={2.5} />
 			</span>
