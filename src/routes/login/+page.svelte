@@ -29,11 +29,11 @@
         <div>Check in and save.</div>
     </div>
     <div class="bottom">
-        <div class="goldy button column"
-            onclick={async () => {
-            await signIn();
-            }}
-        > Sign In </div>
+        <button
+            type="button"
+            class="goldy button column"
+            onclick={signIn}
+        > Sign In </button>
     </div>
 </div>
 
@@ -54,11 +54,6 @@
     .goldy {
         background-color: #FFDE7A;
         border: none;
-        height: 46px;
-        border-radius: 10px;
-        align-content: center;
-        color: black;
-        font-weight: 500;
     }
 
     .bottom {
