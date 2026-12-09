@@ -1,23 +1,17 @@
 <script lang="ts">
 	import { ChevronUp } from '@lucide/svelte';
 	import { onMount } from 'svelte';
-	import {
-		Collapsible,
-		CollapsibleContent,
-		CollapsibleTrigger
-	} from '#lib/components/ui/collapsible/index.js';
+	import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#lib/components/ui/collapsible/index.js';
 	import { cn } from '#lib/utils.js';
 
 	interface Props {
-		/** Show the legend (Gopher Way mode). The open / folded state is kept while hidden. */
 		visible: boolean;
 		class?: string;
 	}
 
 	let { visible, class: className }: Props = $props();
 
-	// Phones and short screens start folded so the legend does not cover the map.
-	const COMPACT_SCREEN = '(max-width: 29.999rem), (max-height: 37.5rem)';
+	const COMPACT_SCREEN = '(max-width: 30rem), (max-height: 37.5rem)';
 	const id = $props.id();
 	let open = $state(false);
 
@@ -50,16 +44,15 @@
 			<span class="h-0 w-6 rounded-full border-t-[.3rem] border-dashed border-primary"></span>
 			<span>Different floor</span>
 		</CollapsibleContent>
-		<!-- The toggle stays at the bottom, so the same spot opens and closes it. -->
 		<CollapsibleTrigger
 			class="flex min-h-11 items-center justify-between gap-1.5 rounded-[inherit] bg-transparent px-3.5 pl-4 font-[inherit] font-bold text-primary transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-			aria-expanded={open}
+			aria-expanded={open} //thinking about delete the justify-between?
 			aria-controls="{id}-items"
 			title={open ? 'Hide legend' : 'Show legend'}
 		>
 			<span>Legend</span>
 			<span
-				class={cn('grid transition-transform motion-reduce:transition-none', open && 'rotate-180')}
+				class={cn('grid transition-transform', open && 'rotate-180')}
 				aria-hidden="true"
 			>
 				<ChevronUp size={18} strokeWidth={2.5} />

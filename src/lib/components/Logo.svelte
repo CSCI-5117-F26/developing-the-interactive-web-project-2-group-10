@@ -23,7 +23,7 @@
 			compact && 'size-[2.1rem]'
 		)}
 	>
-		<MapPin />
+	<MapPin />
 	</div>
 	<span class={compact ? 'max-[38rem]:hidden' : undefined}>GopherGo</span>
 </div>
