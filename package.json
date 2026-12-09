@@ -51,6 +51,7 @@
 		"@lucide/svelte": "^1.88.0",
 		"@vercel/functions": "^3.12.1",
 		"better-auth": "^1.7.29",
+		"driver.js": "^1.14.0",
 		"leaflet": "^1.9.4",
 		"lucide": "^1.88.0",
 		"lucide-svelte": "^1.0.1",
