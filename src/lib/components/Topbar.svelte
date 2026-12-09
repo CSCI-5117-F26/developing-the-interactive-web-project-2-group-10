@@ -3,7 +3,7 @@
 	import { authClient } from '../../lib/auth.client';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import Logo from './Logo.svelte';
+	import ReplayLogo from './ReplayLogo.svelte';
 
 	interface Props {
 		searchQuery?: string;
@@ -18,7 +18,7 @@
 <header class="topbar">
 	<div class="topbar_inner">
 		<div class="brand_box">
-			<Logo compact />
+			<ReplayLogo compact />
 		</div>
 
 		<form class="search_box" onsubmit={(event) => event.preventDefault()}>
