@@ -64,21 +64,69 @@
 
 <style>
 	:global(.routes_panel) {
+		display: flex;
+		width: 100%;
+		max-height: min(45vh, 25rem);
+		flex-shrink: 0;
+		flex-direction: column;
+		overflow-y: auto;
+		padding: 1rem;
 		border: 1px solid #eadfe1;
 		border-radius: 1rem;
 		background: #fff;
 		color: #211a1c;
 	}
 
+	:global(.panel_header) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-bottom: 0.875rem;
+	}
+
+	:global(.panel_heading) {
+		display: flex;
+		min-width: 0;
+		align-items: center;
+		gap: 0.625rem;
+	}
+
 	:global(.panel_icon) {
+		display: grid;
+		width: 2.4rem;
+		height: 2.4rem;
+		flex-shrink: 0;
+		place-items: center;
 		border-radius: 0.5rem;
 		background: #fff0b8;
 		color: #7a0019;
 	}
 
-	:global(.panel_title),
-	:global(.route_title) {
+	:global(.panel_title) {
+		margin: 0;
+		font-size: 1.05rem;
+		font-weight: 800;
 		color: #211a1c;
+	}
+
+	:global(.panel_actions) {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 0.5rem;
+	}
+
+	:global(.panel_separator) {
+		width: 100%;
+		background: #eee6e7;
+	}
+
+	:global(.panel_list) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+		padding-top: 0.75rem;
 	}
 
 	:global(.current_button),
@@ -101,15 +149,65 @@
 	}
 
 	:global(.route_card) {
+		min-width: 0;
+		min-height: 7rem;
+		align-items: flex-end;
+		justify-content: flex-start;
+		padding: 1rem;
+		text-align: left;
 		background: #e3c7c8;
 		color: #211a1c;
+	}
+
+	:global(.route_text) {
+		display: grid;
+		min-width: 0;
+		gap: 0.125rem;
+	}
+
+	:global(.route_title),
+	:global(.route_detail) {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	:global(.route_title) {
+		color: #66595b;
 	}
 
 	:global(.route_detail) {
 		color: #fff;
 	}
 
-	:global(.panel_separator) {
-		background: #eee6e7;
+	:global(.view_all) {
+		grid-column: 1 / -1;
+		justify-content: center;
+		gap: 0.375rem;
+		padding-top: 0.25rem;
+	}
+
+	@media (max-width: 38rem) {
+		:global(.routes_panel) {
+			max-height: min(52vh, 23rem);
+			padding: 0.875rem 0.625rem 1rem;
+		}
+
+		:global(.panel_header) {
+			align-items: flex-start;
+			flex-direction: column;
+			gap: 0.75rem;
+		}
+
+		:global(.panel_actions) {
+			width: 100%;
+			justify-content: space-between;
+		}
+
+		:global(.current_button),
+		:global(.new_button) {
+			flex: 1;
+			justify-content: center;
+		}
 	}
 </style>

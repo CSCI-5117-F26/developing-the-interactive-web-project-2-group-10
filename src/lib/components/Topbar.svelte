@@ -103,12 +103,19 @@
 		color: #7a0019;
 	}
 
+	:global(.profile_button) {
+		width: 2.75rem;
+		height: 2.75rem;
+	}
+
 	:global(.clear_button) {
 		background: #f4eef0;
 	}
 
 	:global(.avatar_image),
 	:global(.avatar_icon) {
+		width: 1.75rem;
+		height: 1.75rem;
 		border: 2px solid #fff;
 		border-radius: 50%;
 	}
