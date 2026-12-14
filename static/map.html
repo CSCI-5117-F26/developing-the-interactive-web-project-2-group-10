@@ -21,7 +21,6 @@
 
 		#gopher-way-map {
 			height: 100%;
-			min-height: 600px;
 			width: 100%;
 		}
 	</style>
@@ -37,6 +36,13 @@
 
 	<script>
 		const gopherWayMap = L.map('gopher-way-map');
+		window.addEventListener('show-location', () => {
+			gopherWayMap.locate({ setView: true, maxZoom: 16 });
+		});
+
+		gopherWayMap.on('locationfound', (event) => {
+			L.circleMarker(event.latlng).addTo(gopherWayMap);
+		});
 
 		L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 			maxZoom: 19,

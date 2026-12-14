@@ -14,6 +14,10 @@
 	}
 
 	let { open = $bindable(false), routeGroups }: Props = $props();
+
+	function showLocation() {
+		document.querySelector('iframe')?.contentWindow?.dispatchEvent(new Event('show-location'));
+	}
 </script>
 
 <section class="routes_panel">
@@ -24,7 +28,7 @@
 		</div>
 
 		<div class="panel_actions">
-			<Button type="button" variant="outline" size="sm" class="current_button" title="Use my current location">
+			<Button type="button" variant="outline" size="sm" class="current_button" title="Use my current location" onclick={showLocation}>
 				<LocateFixed size={18} />
 				<span>Current location</span>
 			</Button>

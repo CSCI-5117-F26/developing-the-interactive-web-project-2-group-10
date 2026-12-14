@@ -34,7 +34,7 @@
 	class="relative flex h-dvh min-h-135 w-full flex-col overflow-hidden bg-[#e9e6e2] text-[#211a1c]"
 >
 	<div class="relative min-h-0 flex-1">
-		<p>Map feature temporarily unavailable.</p>
+		<iframe src="/map.html" title="GopherGo campus map" class="h-full w-full border-0"></iframe>
 	</div>
 
 	<Topbar bind:searchQuery />
