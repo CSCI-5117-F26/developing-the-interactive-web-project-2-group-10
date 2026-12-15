@@ -4,6 +4,7 @@
    
     let mapElement;
     let gopherWayMap;
+    let locationMarker;
     let destroyed = false;
     
     onMount(async () => {
@@ -13,7 +14,20 @@
             return;
         }
 
-        gopherWayMap = new LeafletMap(mapElement).setView([51.505, -0.09], 13);
+        gopherWayMap = new LeafletMap(mapElement).setView([44.9779863, -93.2074108], 13);
+
+        gopherWayMap.on('locationfound', (event) => {
+            if (destroyed || !gopherWayMap) return;
+            if (locationMarker) {
+                locationMarker.setLatLng(event.latlng);
+            } else {
+                locationMarker = new CircleMarker(event.latlng).addTo(gopherWayMap);
+            }
+        });
+        window.addEventListener('show-location', () => {
+            gopherWayMap?.locate({ setView: true, maxZoom: 16 });
+        });
+
         new TileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
             attribution: '&copy; OpenStreetMap contributors'
