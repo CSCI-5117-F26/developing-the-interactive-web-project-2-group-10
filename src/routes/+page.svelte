@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { dev } from '$app/env';
+	import { onMount } from 'svelte';
 	import { authClient } from '../lib/auth.client';
 	import RoutesPanel from '../lib/components/RoutesPanel.svelte';
 	import Topbar from '../lib/components/Topbar.svelte';
+	import { findGopherRoute } from "../lib/router.ts";
 
 	let session = authClient.useSession();
 	let searchQuery = $state('');
@@ -20,6 +22,14 @@
 			window.location.href = '/login';
 		}
 	});
+
+	async function handleTest() {
+		const result = await findGopherRoute();
+		console.log("result:: ", result);
+	}
+	onMount(async () => {
+		await handleTest();
+	})
 </script>
 
 <svelte:head>
