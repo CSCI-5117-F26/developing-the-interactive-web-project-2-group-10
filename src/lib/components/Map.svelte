@@ -8,7 +8,7 @@
     let destroyed = false;
     
     onMount(async () => {
-        const { LeafletMap, TileLayer } = await import('leaflet');
+        const { LeafletMap, TileLayer, CircleMarker, GeoJSON } = await import('leaflet');
 
         if (destroyed || !mapElement) {
             return;
@@ -32,6 +32,40 @@
             maxZoom: 19,
             attribution: '&copy; OpenStreetMap contributors'
         }).addTo(gopherWayMap);
+
+        try {
+            const response = await fetch('/data/gopher-way.geojson');
+            if (!response.ok) {
+                throw new Error(`Could not load map data: ${response.status}`);
+            }
+
+            const gopherWayData = await response.json();
+            if (destroyed || !gopherWayMap) return;
+
+            const gopherWayLayer = new GeoJSON(gopherWayData, {
+                style: {
+                    color: '#7a0019',
+                    weight: 4,
+                    opacity: 0.85
+                },
+                onEachFeature: function (feature, layer) {
+                    const properties = feature.properties || {};
+                    const building = properties.BLDG_NAME_LABEL || 'Unknown building';
+                    const floor = properties.SITE_BUILDING_FLOOR || 'Unknown floor';
+
+                    layer.bindPopup(
+                        `<strong>${building}</strong><br>Floor: ${floor}`
+                    );
+                }
+            }).addTo(gopherWayMap);
+
+            const gopherWayBounds = gopherWayLayer.getBounds();
+            if (gopherWayBounds.isValid()) {
+                gopherWayMap.fitBounds(gopherWayBounds.pad(0.05));
+            }
+        } catch (error) {
+            console.error('Unable to load Gopher Way data.', error);
+        }
     });
 
     onDestroy(() => {
