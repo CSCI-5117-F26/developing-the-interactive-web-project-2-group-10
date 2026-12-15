@@ -6,6 +6,34 @@
     let gopherWayMap;
     let locationMarker;
     let destroyed = false;
+
+    async function loadGeoJson(url) {
+		const response = await fetch(url);
+		if (!response.ok) {
+			throw new Error(`Could not load ${url}: ${response.status}`);
+		}
+		return response.json();
+	}
+
+	function addBuildingLayer(GeoJSON, data) {
+		if (!gopherWayMap || destroyed) return;
+
+		new GeoJSON(data, {
+			style: {
+				color: '#ffb81c',
+				weight: 2,
+				fillColor: '#ffde7a',
+				fillOpacity: 0.35
+			},
+			onEachFeature(feature, layer) {
+				const properties = feature.properties || {};
+				const building =
+					properties.name || properties.BLDG_NAME_LABEL || 'Building';
+
+				layer.bindPopup(`<strong>${building}</strong>`);
+			}
+		}).addTo(gopherWayMap);
+	}
     
     onMount(async () => {
         const { LeafletMap, TileLayer, CircleMarker, GeoJSON } = await import('leaflet');
@@ -66,6 +94,26 @@
         } catch (error) {
             console.error('Unable to load Gopher Way data.', error);
         }
+
+        const secondaryUrls = [
+			'/data/gopher-way-route.geojson',
+			'/data/gopher-way-connected-buildings.geojson',
+			'/data/campus-buildings.geojson'
+		];
+
+		const results = await Promise.allSettled(
+			secondaryUrls.map((url) => loadGeoJson(url))
+		);
+
+		results.forEach((result, index) => {
+			if (destroyed || !gopherWayMap) return;
+
+			if (result.status === 'fulfilled') {
+				addBuildingLayer(GeoJSON, result.value);
+			} else {
+				console.error(`Unable to load ${secondaryUrls[index]}.`, result.reason);
+			}
+		});
     });
 
     onDestroy(() => {
