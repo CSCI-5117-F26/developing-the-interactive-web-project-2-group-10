@@ -1,0 +1,192 @@
+<script lang="ts">
+	import { dev } from '$app/env';
+	import { onMount } from 'svelte';
+	import { authClient } from '../lib/auth.client';
+	import RoutesPanel from '../lib/components/RoutesPanel.svelte';
+	import Topbar from '../lib/components/Topbar.svelte';
+	import { findGopherRoute } from "../lib/router.ts";
+
+	let L: any;
+	let gopherWayMap: any;
+	let session = authClient.useSession();
+	let searchQuery = $state('');
+	let routesOpen = $state(false);
+	let buildings = $state([]);
+	let searchResults = $derived(
+		buildings.filter((building) =>
+			building.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
+		)
+	);
+	
+
+	const routeGroups = [
+		{ title: 'Route1', detail: '3 mins' },
+		{ title: 'Route2', detail: '12 mins' },
+		{ title: 'Route3', detail: '15 mins' },
+		{ title: 'Route4', detail: '11 mins' }
+	];
+
+	$effect(() => {
+		if (!dev && !$session.isPending && !$session.data) {
+			window.location.href = '/';
+		}
+	});
+
+	interface Building {
+		id: string;
+		name: string;
+		location: GeoJSON.Geometry;
+	}
+
+	async function handleTest() {
+		const result = await findGopherRoute();
+		console.log("result:: ", result);
+	}
+
+	function selectLocation(id, name) {
+		window.parent.dispatchEvent(
+			new CustomEvent('select-location', { detail: { id, name } })
+		);
+	}
+	function searchBuilding(building: Building) {
+		const layer = L.geoJSON(building[0].location);
+		const bounds = layer.getBounds();
+
+		if (bounds.isValid()) {
+			gopherWayMap.fitBounds(bounds.pad(0.5));
+		}
+		
+		searchQuery = building[0].name;
+		layer.bindPopup(`<strong>${searchQuery}</strong>`);
+		layer.addTo(gopherWayMap);
+		layer.openPopup();
+	};
+
+	onMount(async () => {
+		await handleTest();
+		L = window.L;
+
+		gopherWayMap = L.map('gopher-way-map');
+		window.addEventListener('show-location', () => {
+			gopherWayMap.locate({ setView: true, maxZoom: 16 });
+		});
+
+		gopherWayMap.on('locationfound', (event) => {
+			L.circleMarker(event.latlng, { interactive: false }).addTo(gopherWayMap);
+		});
+
+		L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+			maxZoom: 19,
+			attribution: '&copy; OpenStreetMap contributors'
+		}).addTo(gopherWayMap);
+
+		fetch('/data/gopher-way.geojson')
+			.then((response) => {
+				if (!response.ok) {
+					throw new Error(`Could not load map data: ${response.status}`);
+				}
+
+				return response.json();
+			})
+			.then((gopherWayData) => {
+				const gopherWayLayer = L.geoJSON(gopherWayData, {
+					style: {
+						color: '#7a0019',
+						weight: 5,
+						opacity: 0.85
+					},
+					interactive: false
+				}).addTo(gopherWayMap);
+
+				const gopherWayBounds = gopherWayLayer.getBounds();
+				if (gopherWayBounds.isValid()) {
+					gopherWayMap.fitBounds(gopherWayBounds.pad(0.05));
+				}
+			})
+			.catch((error) => {
+				console.error('Unable to load Gopher Way data.', error);
+			});
+
+		const secondaryStyle = {
+			color: '#ffb81c',
+			weight: 0.5,
+			fillColor: '#ffde7a',
+			fillOpacity: 0.35
+		};
+
+		fetch('/data/gopher-way-route.geojson')
+			.then((response) => response.json())
+			.then((routeData) => {
+				L.geoJSON(routeData, {
+					style: secondaryStyle,
+					interactive: false
+				}).addTo(gopherWayMap);
+			});
+
+		function bindBuilding(feature, layer) {
+			const properties = feature.properties;
+			const id = properties.SITE_BUILDING ?? `gw-${properties.OBJECTID}`;
+			const name = properties.BLDG_NAME_LABEL ?? properties.NAME;
+
+			layer.bindPopup(`<strong>${name}</strong>`);
+			layer.on('click', () => {
+				selectLocation(id, name);
+			});
+		}
+
+		const buildingOptions = {
+			style: secondaryStyle,
+			onEachFeature: bindBuilding
+		};
+
+		fetch('/data/gopher-way-connected-buildings.geojson')
+			.then((response) => response.json())
+			.then((data) => {
+				L.geoJSON(data, buildingOptions).addTo(gopherWayMap).bringToBack();
+			});
+
+		fetch('/data/campus-buildings.geojson')
+			.then((response) => response.json())
+			.then((data) => {
+				const loc = L.geoJSON(data, buildingOptions);
+				loc.addTo(gopherWayMap);
+
+				buildings = data["features"].map((building) =>
+					{
+						return {
+							id: building["properties"]["SITE_BUILDING"],
+							name: building["properties"]["BLDG_NAME_LABEL"],
+							location: building["geometry"],
+						}
+					}
+				);
+			});
+	})
+</script>
+
+<svelte:head>
+	<title>GopherGo | UMN Campus Map</title>
+	<meta
+		name="description"
+		content="Find buildings, plan routes, and explore the University of Minnesota campus."
+	/>
+	<link
+		rel="stylesheet"
+		href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+	/>
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        crossorigin="anonymous"
+    ></script>
+</svelte:head>
+
+<main
+	class="relative flex h-dvh min-h-135 w-full flex-col overflow-hidden bg-[#e9e6e2] text-[#211a1c]"
+>
+	<div class="relative min-h-0 flex-1">
+		<div id="gopher-way-map" class="absolute inset-0"></div>
+	</div>
+
+	<Topbar bind:searchQuery bind:searchBuilding {searchResults}/>
+	<RoutesPanel bind:open={routesOpen} {routeGroups} />
+</main>

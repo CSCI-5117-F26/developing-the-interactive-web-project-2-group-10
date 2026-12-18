@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>GopherGo Campus Map</title>
+
+	<link
+		rel="stylesheet"
+		href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+		integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+		crossorigin=""
+	/>
+
+	<style>
+		html,
+		body {
+			height: 100%;
+			margin: 0;
+		}
+
+		#gopher-way-map {
+			height: 100%;
+			width: 100%;
+		}
+	</style>
+</head>
+<body>
+	<div id="gopher-way-map"></div>
+
+	<script
+		src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+		integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+		crossorigin=""
+	></script>
+
+	<script>
+		const gopherWayMap = L.map('gopher-way-map');
+		window.addEventListener('show-location', () => {
+			gopherWayMap.locate({ setView: true, maxZoom: 16 });
+		});
+
+		gopherWayMap.on('locationfound', (event) => {
+			L.circleMarker(event.latlng, { interactive: false }).addTo(gopherWayMap);
+		});
+
+		L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+			maxZoom: 19,
+			attribution: '&copy; OpenStreetMap contributors'
+		}).addTo(gopherWayMap);
+
+		fetch('/data/gopher-way.geojson')
+			.then((response) => {
+				if (!response.ok) {
+					throw new Error(`Could not load map data: ${response.status}`);
+				}
+
+				return response.json();
+			})
+			.then((gopherWayData) => {
+				const gopherWayLayer = L.geoJSON(gopherWayData, {
+					style: {
+						color: '#7a0019',
+						weight: 5,
+						opacity: 0.85
+					},
+					interactive: false
+				}).addTo(gopherWayMap);
+
+				const gopherWayBounds = gopherWayLayer.getBounds();
+				if (gopherWayBounds.isValid()) {
+					gopherWayMap.fitBounds(gopherWayBounds.pad(0.05));
+				}
+			})
+			.catch((error) => {
+				console.error('Unable to load Gopher Way data.', error);
+			});
+
+		const secondaryStyle = {
+			color: '#ffb81c',
+			weight: 0.5,
+			fillColor: '#ffde7a',
+			fillOpacity: 0.35
+		};
+
+		fetch('/data/gopher-way-route.geojson')
+			.then((response) => response.json())
+			.then((routeData) => {
+				L.geoJSON(routeData, {
+					style: secondaryStyle,
+					interactive: false
+				}).addTo(gopherWayMap);
+			});
+
+		function bindBuilding(feature, layer) {
+			const properties = feature.properties;
+			const id = properties.SITE_BUILDING ?? `gw-${properties.OBJECTID}`;
+			const name = properties.BLDG_NAME_LABEL ?? properties.NAME;
+
+			layer.bindPopup(`<strong>${name}</strong>`);
+			layer.on('click', () => {
+				window.parent.dispatchEvent(
+					new CustomEvent('select-location', { detail: { id, name } })
+				);
+			});
+		}
+
+		const buildingOptions = {
+			style: secondaryStyle,
+			onEachFeature: bindBuilding
+		};
+
+		fetch('/data/gopher-way-connected-buildings.geojson')
+			.then((response) => response.json())
+			.then((data) => {
+				L.geoJSON(data, buildingOptions).addTo(gopherWayMap).bringToBack();
+			});
+
+		fetch('/data/campus-buildings.geojson')
+			.then((response) => response.json())
+			.then((data) => {
+				L.geoJSON(data, buildingOptions).addTo(gopherWayMap);
+			});
+	</script>
+</body>
+</html>
