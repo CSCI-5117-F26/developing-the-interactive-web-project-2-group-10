@@ -32,12 +32,6 @@
 		}
 	});
 
-	interface Building {
-		id: string;
-		name: string;
-		location: GeoJSON.Geometry;
-	}
-
 	async function handleTest() {
 		const result = await findGopherRoute();
 		console.log("result:: ", result);
@@ -48,7 +42,8 @@
 			new CustomEvent('select-location', { detail: { id, name } })
 		);
 	}
-	function searchBuilding(building: Building) {
+
+	function searchBuilding(building) {
 		const layer = L.geoJSON(building[0].location);
 		const bounds = layer.getBounds();
 
