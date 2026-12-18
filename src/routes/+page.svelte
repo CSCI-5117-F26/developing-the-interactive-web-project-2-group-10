@@ -19,7 +19,7 @@
 
 	$effect(() => {
 		if (!dev && !$session.isPending && !$session.data) {
-			window.location.href = '/login';
+			window.location.href = '/';
 		}
 	});
 
