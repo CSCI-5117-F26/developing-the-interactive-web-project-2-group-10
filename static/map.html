@@ -41,7 +41,7 @@
 		});
 
 		gopherWayMap.on('locationfound', (event) => {
-			L.circleMarker(event.latlng).addTo(gopherWayMap);
+			L.circleMarker(event.latlng, { interactive: false }).addTo(gopherWayMap);
 		});
 
 		L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -61,18 +61,10 @@
 				const gopherWayLayer = L.geoJSON(gopherWayData, {
 					style: {
 						color: '#7a0019',
-						weight: 4,
+						weight: 5,
 						opacity: 0.85
 					},
-					onEachFeature: function (feature, layer) {
-						const properties = feature.properties || {};
-						const building = properties.BLDG_NAME_LABEL || 'Unknown building';
-						const floor = properties.SITE_BUILDING_FLOOR || 'Unknown floor';
-
-						layer.bindPopup(
-							`<strong>${building}</strong><br>Floor: ${floor}`
-						);
-					}
+					interactive: false
 				}).addTo(gopherWayMap);
 
 				const gopherWayBounds = gopherWayLayer.getBounds();
@@ -84,66 +76,51 @@
 				console.error('Unable to load Gopher Way data.', error);
 			});
 
+		const secondaryStyle = {
+			color: '#ffb81c',
+			weight: 0.5,
+			fillColor: '#ffde7a',
+			fillOpacity: 0.35
+		};
+
 		fetch('/data/gopher-way-route.geojson')
 			.then((response) => response.json())
-			.then((buildingData) => {
-			L.geoJSON(buildingData, {
-			style: {
-				color: '#ffb81c',
-				weight: 2,
-				fillColor: '#ffde7a',
-				fillOpacity: 0.35
-			},
-			onEachFeature: function (feature, layer) {
-				const properties = feature.properties || {};
-				const building =
-					properties.name || properties.BLDG_NAME_LABEL || 'Building';
+			.then((routeData) => {
+				L.geoJSON(routeData, {
+					style: secondaryStyle,
+					interactive: false
+				}).addTo(gopherWayMap);
+			});
 
-				layer.bindPopup(`<strong>${building}</strong>`);
-			}
-			}).addTo(gopherWayMap);
-		});
+		function bindBuilding(feature, layer) {
+			const properties = feature.properties;
+			const id = properties.SITE_BUILDING ?? `gw-${properties.OBJECTID}`;
+			const name = properties.BLDG_NAME_LABEL ?? properties.NAME;
+
+			layer.bindPopup(`<strong>${name}</strong>`);
+			layer.on('click', () => {
+				window.parent.dispatchEvent(
+					new CustomEvent('select-location', { detail: { id, name } })
+				);
+			});
+		}
+
+		const buildingOptions = {
+			style: secondaryStyle,
+			onEachFeature: bindBuilding
+		};
 
 		fetch('/data/gopher-way-connected-buildings.geojson')
 			.then((response) => response.json())
-			.then((buildingData) => {
-			L.geoJSON(buildingData, {
-			style: {
-				color: '#ffb81c',
-				weight: 2,
-				fillColor: '#ffde7a',
-				fillOpacity: 0.35
-			},
-			onEachFeature: function (feature, layer) {
-				const properties = feature.properties || {};
-				const building =
-					properties.name || properties.BLDG_NAME_LABEL || 'Building';
-
-				layer.bindPopup(`<strong>${building}</strong>`);
-			}
-			}).addTo(gopherWayMap);
-		});
+			.then((data) => {
+				L.geoJSON(data, buildingOptions).addTo(gopherWayMap).bringToBack();
+			});
 
 		fetch('/data/campus-buildings.geojson')
 			.then((response) => response.json())
-			.then((buildingData) => {
-			L.geoJSON(buildingData, {
-			style: {
-				color: '#ffb81c',
-				weight: 2,
-				fillColor: '#ffde7a',
-				fillOpacity: 0.35
-			},
-			onEachFeature: function (feature, layer) {
-				const properties = feature.properties || {};
-				const building =
-					properties.name || properties.BLDG_NAME_LABEL || 'Building';
-
-				layer.bindPopup(`<strong>${building}</strong>`);
-			}
-			}).addTo(gopherWayMap);
-		});
-
+			.then((data) => {
+				L.geoJSON(data, buildingOptions).addTo(gopherWayMap);
+			});
 	</script>
 </body>
 </html>

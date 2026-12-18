@@ -1,4 +1,4 @@
-<script lang="ts">
+<!-- <script lang="ts">
 	import { ChevronUp } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#lib/components/ui/collapsible/index.js';
@@ -55,4 +55,4 @@
 			</span>
 		</CollapsibleTrigger>
 	</Collapsible>
-{/if}
+{/if} -->
