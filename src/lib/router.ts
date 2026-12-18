@@ -1,7 +1,7 @@
 import PathFinder, { pathToGeoJSON } from "geojson-path-finder";
-import type { Feature, Point } from "geojson";
+import type { Feature, Point, Position } from "geojson";
 
-export async function findGopherRoute() {
+export async function findGopherRoute(startCoordinate: Position, endCoordinate: Position) {
     const res = await fetch("/data/gopher-way-normalized.geojson");
     const geojson = await res.json();
     const pathFinder = new PathFinder(geojson, {
@@ -13,7 +13,7 @@ export async function findGopherRoute() {
         properties: {},
         geometry: {
             type: "Point",
-            coordinates: [-93.2329305923049, 44.9749585003361], 
+            coordinates: startCoordinate,
         }
     }
 
@@ -22,7 +22,7 @@ export async function findGopherRoute() {
         properties: {},
         geometry: {
             type: "Point",
-            coordinates: [-93.2335482505381, 44.9749756577225],
+            coordinates: endCoordinate,
         }
     }
 

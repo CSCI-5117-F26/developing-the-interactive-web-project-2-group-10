@@ -33,7 +33,10 @@
 	});
 
 	async function handleTest() {
-		const result = await findGopherRoute();
+		const result = await findGopherRoute(
+			[-93.2329305923049, 44.9749585003361],
+			[-93.2335482505381, 44.9749756577225]
+		);
 		console.log("result:: ", result);
 	}
 
