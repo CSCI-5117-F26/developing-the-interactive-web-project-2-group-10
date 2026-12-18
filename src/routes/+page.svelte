@@ -6,9 +6,18 @@
 	import Topbar from '../lib/components/Topbar.svelte';
 	import { findGopherRoute } from "../lib/router.ts";
 
+	let L: any;
+	let gopherWayMap: any;
 	let session = authClient.useSession();
 	let searchQuery = $state('');
 	let routesOpen = $state(false);
+	let buildings = $state([]);
+	let searchResults = $derived(
+		buildings.filter((building) =>
+			building.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
+		)
+	);
+	
 
 	const routeGroups = [
 		{ title: 'Route1', detail: '3 mins' },
@@ -23,15 +32,41 @@
 		}
 	});
 
+	interface Building {
+		id: string;
+		name: string;
+		location: GeoJSON.Geometry;
+	}
+
 	async function handleTest() {
 		const result = await findGopherRoute();
 		console.log("result:: ", result);
 	}
+
+	function selectLocation(id, name) {
+		window.parent.dispatchEvent(
+			new CustomEvent('select-location', { detail: { id, name } })
+		);
+	}
+	function searchBuilding(building: Building) {
+		const layer = L.geoJSON(building[0].location);
+		const bounds = layer.getBounds();
+
+		if (bounds.isValid()) {
+			gopherWayMap.fitBounds(bounds.pad(0.5));
+		}
+		
+		searchQuery = building[0].name;
+		layer.bindPopup(`<strong>${searchQuery}</strong>`);
+		layer.addTo(gopherWayMap);
+		layer.openPopup();
+	};
+
 	onMount(async () => {
 		await handleTest();
-		const L = window.L;
+		L = window.L;
 
-		const gopherWayMap = L.map('gopher-way-map');
+		gopherWayMap = L.map('gopher-way-map');
 		window.addEventListener('show-location', () => {
 			gopherWayMap.locate({ setView: true, maxZoom: 16 });
 		});
@@ -95,9 +130,7 @@
 
 			layer.bindPopup(`<strong>${name}</strong>`);
 			layer.on('click', () => {
-				window.parent.dispatchEvent(
-					new CustomEvent('select-location', { detail: { id, name } })
-				);
+				selectLocation(id, name);
 			});
 		}
 
@@ -115,7 +148,18 @@
 		fetch('/data/campus-buildings.geojson')
 			.then((response) => response.json())
 			.then((data) => {
-				L.geoJSON(data, buildingOptions).addTo(gopherWayMap);
+				const loc = L.geoJSON(data, buildingOptions);
+				loc.addTo(gopherWayMap);
+
+				buildings = data["features"].map((building) =>
+					{
+						return {
+							id: building["properties"]["SITE_BUILDING"],
+							name: building["properties"]["BLDG_NAME_LABEL"],
+							location: building["geometry"],
+						}
+					}
+				);
 			});
 	})
 </script>
@@ -143,6 +187,6 @@
 		<div id="gopher-way-map" class="absolute inset-0"></div>
 	</div>
 
-	<Topbar bind:searchQuery />
+	<Topbar bind:searchQuery bind:searchBuilding {searchResults}/>
 	<RoutesPanel bind:open={routesOpen} {routeGroups} />
 </main>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CircleUserRound, Search, X } from '@lucide/svelte';
+	import { CircleUserRound, Search } from '@lucide/svelte';
 	import { authClient } from '../../lib/auth.client';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -7,9 +7,11 @@
 
 	interface Props {
 		searchQuery?: string;
+		searchBuilding?: Function;
+		searchResults?: string;
 	}
 
-	let { searchQuery = $bindable('') }: Props = $props();
+	let { searchQuery = $bindable(''), searchBuilding = $bindable(() => {}), searchResults = $bindable('') }: Props = $props();
 	let session = authClient.useSession();
 	let avatarFailed = $state(false);
 	let avatarUrl = $derived(!avatarFailed ? ($session.data?.user.image ?? null) : null);
@@ -25,7 +27,7 @@
 			<Search size={25} />
 			<Input
 				bind:value={searchQuery}
-				placeholder="Search buildings, locations, or routes"
+				placeholder="Search buildings"
 				type="search"
 				class="search_input"
 			/>
@@ -36,9 +38,9 @@
 					size="icon"
 					class="clear_button"
 					title="Clear search"
-					onclick={() => (searchQuery = '')}
+					onclick={() => searchBuilding(searchResults)}
 				>
-					<X size={17} />
+					<Search size={17} />
 				</Button>
 			{/if}
 			<Button variant="ghost" size="icon-lg" href="/profile" class="profile_button" title="Profile">
