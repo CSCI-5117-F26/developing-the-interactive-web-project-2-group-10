@@ -7,6 +7,7 @@
     let start = $state(null)
     let end = $state(null)
     let selectingStart = $state(true);
+    let path: (string | number)[] = [];
 
     onMount(() => {
         function selectLocation(event) {
