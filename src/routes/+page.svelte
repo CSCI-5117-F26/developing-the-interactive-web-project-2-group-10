@@ -12,6 +12,7 @@
 	let searchQuery = $state('');
 	let routesOpen = $state(false);
 	let buildings = $state([]);
+	let currentBuildingLayer = $state();
 	let searchResults = $derived(
 		buildings.filter((building) =>
 			building.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
@@ -47,6 +48,10 @@
 	}
 
 	function searchBuilding(building) {
+		if (currentBuildingLayer) {
+			gopherWayMap.removeLayer(currentBuildingLayer);
+		}
+		
 		const layer = L.geoJSON(building[0].location);
 		const bounds = layer.getBounds();
 
@@ -58,6 +63,8 @@
 		layer.bindPopup(`<strong>${searchQuery}</strong>`);
 		layer.addTo(gopherWayMap);
 		layer.openPopup();
+
+		currentBuildingLayer = layer;
 	};
 
 	onMount(async () => {
@@ -93,15 +100,7 @@
 						weight: 5,
 						opacity: 0.85
 					},
-					onEachFeature(feature, layer) {
-						const length = feature.properties.Shape__Length;
-						layer.bindPopup(`<strong>${length.toFixed(2)}</strong>`);
-				// 		layer.on('click', () => {
-				// window.parent.dispatchEvent(
-				// 	new CustomEvent('select-location', { detail: length })
-				// );
-				// 		});
-					}
+					interactive: false
 				}).addTo(gopherWayMap);
 
 				const gopherWayBounds = gopherWayLayer.getBounds();
@@ -154,7 +153,7 @@
 		fetch('/data/campus-buildings.geojson')
 			.then((response) => response.json())
 			.then((data) => {
-				L.geoJSON(data, buildingOptions).addTo(gopherWayMap).bringToBack();
+				const loc = L.geoJSON(data, buildingOptions);
 				loc.addTo(gopherWayMap);
 
 				buildings = data["features"].map((building) =>
@@ -167,41 +166,6 @@
 					}
 				);
 			});
-		
-		fetch('/data/gopher-way.geojson')
-		.then((gopherWayData) => {
-			const gopherWayLayer = L.geoJSON(gopherWayData, {
-				style: {
-					color: '#7a0019',
-					weight: 5,
-					opacity: 0.85
-				},
-				onEachFeature(feature, layer) {
-					const length = feature.properties.Shape__Length;
-					layer.bindPopup(`<strong>${length.toFixed(2)}</strong>`);
-			// 		layer.on('click', () => {
-			// window.parent.dispatchEvent(
-			// 	new CustomEvent('select-location', { detail: length })
-			// );
-			// 		});
-				}
-			}).addTo(gopherWayMap);
-
-			const gopherWayBounds = gopherWayLayer.getBounds();
-			if (gopherWayBounds.isValid()) {
-				gopherWayMap.fitBounds(gopherWayBounds.pad(0.05));
-			}
-		})
-		.catch((error) => {
-			console.error('Unable to load Gopher Way data.', error);
-		});
-
-		const threeStyle = {
-			color: '#ffb81c',
-			weight: 0.5,
-			fillColor: '#ffde7a',
-			fillOpacity: 0.35
-		};
 	})
 </script>
 
