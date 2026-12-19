@@ -12,6 +12,7 @@
 	let searchQuery = $state('');
 	let routesOpen = $state(false);
 	let buildings = $state([]);
+	let currentBuildingLayer = $state();
 	let searchResults = $derived(
 		buildings.filter((building) =>
 			building.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
@@ -47,6 +48,10 @@
 	}
 
 	function searchBuilding(building) {
+		if (currentBuildingLayer) {
+			gopherWayMap.removeLayer(currentBuildingLayer);
+		}
+		
 		const layer = L.geoJSON(building[0].location);
 		const bounds = layer.getBounds();
 
@@ -58,6 +63,8 @@
 		layer.bindPopup(`<strong>${searchQuery}</strong>`);
 		layer.addTo(gopherWayMap);
 		layer.openPopup();
+
+		currentBuildingLayer = layer;
 	};
 
 	onMount(async () => {
