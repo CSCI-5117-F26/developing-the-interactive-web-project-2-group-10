@@ -66,7 +66,8 @@
 					},
 					onEachFeature(feature, layer) {
 						const length = feature.properties.Shape__Length;
-						layer.bindPopup(`<strong>${length.toFixed(2)}</strong>`);
+						const name = feature.properties.OBJECTID;
+						layer.bindPopup(`<strong>${name}</strong><br>Length: ${length.toFixed(2)}`);
 				// 		layer.on('click', () => {
 				// window.parent.dispatchEvent(
 				// 	new CustomEvent('select-location', { detail: length })
@@ -131,7 +132,7 @@
 			});
 	</script>
 
-	<script>
+	<!-- <script>
 		fetch('/data/gopher-way.geojson')
 			.then((gopherWayData) => {
 				const gopherWayLayer = L.geoJSON(gopherWayData, {
@@ -142,7 +143,8 @@
 					},
 					onEachFeature(feature, layer) {
 						const length = feature.properties.Shape__Length;
-						layer.bindPopup(`<strong>${length.toFixed(2)}</strong>`);
+						const name = feature.properties.BLDG_NAME_LABEL;
+						layer.bindPopup(`<strong>${name}</strong><br>Length: ${length.toFixed(2)}`);
 				// 		layer.on('click', () => {
 				// window.parent.dispatchEvent(
 				// 	new CustomEvent('select-location', { detail: length })
@@ -166,6 +168,6 @@
 			fillColor: '#ffde7a',
 			fillOpacity: 0.35
 		};
-	</script>
+	</script> -->
 </body>
 </html>

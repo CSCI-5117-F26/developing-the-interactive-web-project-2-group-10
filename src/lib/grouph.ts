@@ -1,10 +1,10 @@
 export const graph = {
     //below are only west bank
-	'19th Avenue Ramp': {'Nelson Hall': 22},
-	'Andersen Library': { 'Willey Hall': 43 },
-	'Anderson Hall': { 'Social Sciences Bldg': 71, 'Ferguson Hall': 136 },
-	'Blegen Hall': { 'Heller Hall': 38, 'Social Sciences Bldg': 56, 'Willey Hall': 322, 'Wilson Library': 300},
-	'Ferguson Hall': { 'Anderson Hall': 136, 'Rarig Ctr': 70, 'Social Sciences Bldg': 180},
+	'19th Avenue Ramp': {'Nelson Hall': {d: 17, id: 106}},
+	'Andersen Library': { 'Willey Hall': {d: 23, id: 107} },
+	'Anderson Hall': { 'Social Sciences Bldg': {d: 50, id: 16}, 'Ferguson Hall': {d: 68, id: 18} },
+	'Blegen Hall': { 'Heller Hall': {d: 50, id: 11}, 'Social Sciences Bldg': {d: 35, id: 12}, 'Willey Hall': {d: 96, id: 57}, 'Wilson Library': {d: 141, id: 118}},
+	'Ferguson Hall': { 'Anderson Hall': {d: 68, id: 18}, 'Rarig Ctr': {d: 208, id: 52}, 'Social Sciences Bldg': 180},
 	'Hanson Hall': {'Nelson Hall': 31},
 	'Heller Hall': { 'Wilson Library': 80, 'Blegen Hall': 38 },
 	'Humphrey School of Public Affairs': { 'Nelson Hall': 111, 'Wilson Library': 96 },
