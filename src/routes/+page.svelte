@@ -93,7 +93,15 @@
 						weight: 5,
 						opacity: 0.85
 					},
-					interactive: false
+					onEachFeature(feature, layer) {
+						const length = feature.properties.Shape__Length;
+						layer.bindPopup(`<strong>${length.toFixed(2)}</strong>`);
+				// 		layer.on('click', () => {
+				// window.parent.dispatchEvent(
+				// 	new CustomEvent('select-location', { detail: length })
+				// );
+				// 		});
+					}
 				}).addTo(gopherWayMap);
 
 				const gopherWayBounds = gopherWayLayer.getBounds();
@@ -146,7 +154,7 @@
 		fetch('/data/campus-buildings.geojson')
 			.then((response) => response.json())
 			.then((data) => {
-				const loc = L.geoJSON(data, buildingOptions);
+				L.geoJSON(data, buildingOptions).addTo(gopherWayMap).bringToBack();
 				loc.addTo(gopherWayMap);
 
 				buildings = data["features"].map((building) =>
@@ -159,6 +167,41 @@
 					}
 				);
 			});
+		
+		fetch('/data/gopher-way.geojson')
+		.then((gopherWayData) => {
+			const gopherWayLayer = L.geoJSON(gopherWayData, {
+				style: {
+					color: '#7a0019',
+					weight: 5,
+					opacity: 0.85
+				},
+				onEachFeature(feature, layer) {
+					const length = feature.properties.Shape__Length;
+					layer.bindPopup(`<strong>${length.toFixed(2)}</strong>`);
+			// 		layer.on('click', () => {
+			// window.parent.dispatchEvent(
+			// 	new CustomEvent('select-location', { detail: length })
+			// );
+			// 		});
+				}
+			}).addTo(gopherWayMap);
+
+			const gopherWayBounds = gopherWayLayer.getBounds();
+			if (gopherWayBounds.isValid()) {
+				gopherWayMap.fitBounds(gopherWayBounds.pad(0.05));
+			}
+		})
+		.catch((error) => {
+			console.error('Unable to load Gopher Way data.', error);
+		});
+
+		const threeStyle = {
+			color: '#ffb81c',
+			weight: 0.5,
+			fillColor: '#ffde7a',
+			fillOpacity: 0.35
+		};
 	})
 </script>
 
