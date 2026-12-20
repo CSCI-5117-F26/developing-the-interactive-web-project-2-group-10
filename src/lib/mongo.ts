@@ -8,3 +8,4 @@ export const mongo_client = new MongoClient(MONGODB_URI);
 attachDatabasePool(mongo_client);
 
 export const db = mongo_client.db('gophergo')
+export const routes = db.collection('routes');

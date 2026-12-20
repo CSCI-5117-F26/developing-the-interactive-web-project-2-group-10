@@ -18,14 +18,7 @@
 			building.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
 		)
 	);
-	
-
-	const routeGroups = [
-		{ title: 'Route1', detail: '3 mins' },
-		{ title: 'Route2', detail: '12 mins' },
-		{ title: 'Route3', detail: '15 mins' },
-		{ title: 'Route4', detail: '11 mins' }
-	];
+	let routeGroups = $state([]);
 
 	$effect(() => {
 		if (!dev && !$session.isPending && !$session.data) {
@@ -41,6 +34,15 @@
 		console.log("result:: ", result);
 	}
 
+	async function loadRoutes() {
+        const response = await fetch(`/api/route`, {
+            method: 'GET',
+        });
+        
+        const result = await response.json();
+        routeGroups = result.results;
+    }
+
 	function selectLocation(id, name) {
 		window.parent.dispatchEvent(
 			new CustomEvent('select-location', { detail: { id, name } })
@@ -51,7 +53,7 @@
 		if (currentBuildingLayer) {
 			gopherWayMap.removeLayer(currentBuildingLayer);
 		}
-		
+
 		const layer = L.geoJSON(building[0].location);
 		const bounds = layer.getBounds();
 
@@ -68,6 +70,7 @@
 	};
 
 	onMount(async () => {
+		loadRoutes();
 		await handleTest();
 		L = window.L;
 

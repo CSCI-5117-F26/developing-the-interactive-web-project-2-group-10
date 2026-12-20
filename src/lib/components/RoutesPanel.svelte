@@ -2,15 +2,11 @@
 	import { ArrowRight, ChevronDown, ChevronUp, LocateFixed, Plus, Route } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
-
-	export interface RouteGroup {
-		title: string;
-		detail: string;
-	}
+	import { onMount } from 'svelte';
 
 	interface Props {
 		open?: boolean;
-		routeGroups: RouteGroup[];
+		routeGroups: [];
 	}
 
 	let { open = $bindable(false), routeGroups }: Props = $props();
@@ -50,11 +46,11 @@
 
 	{#if open}
 		<div id="routes-list" class="panel_list">
-			{#each routeGroups as routeGroup (routeGroup.title)}
+			{#each routeGroups as routeGroup (routeGroup.name)}
 				<Button type="button" variant="ghost" class="route_card">
 					<span class="route_text">
-						<strong class="route_title">{routeGroup.title}</strong>
-						<small class="route_detail">{routeGroup.detail}</small>
+						<strong class="route_title">{routeGroup.name}</strong>
+						<small class="route_detail">{routeGroup.estimatedTime} Mins</small>
 					</span>
 				</Button>
 			{/each}
