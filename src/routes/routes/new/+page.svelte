@@ -38,7 +38,7 @@
         const weights: { [neighborhood: string]: number } = {};
 
         for (const neighbor in graph[building]) {
-            weights[neighbor] = graph[building][neighbor].d;
+            if(graph[building][neighbor].d != null) weights[neighbor] = graph[building][neighbor].d;
         }
 
         route.addNode(building, weights);
