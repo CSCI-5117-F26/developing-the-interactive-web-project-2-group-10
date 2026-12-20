@@ -1,5 +1,6 @@
 import type { RequestEvent } from './$types';
 import { db } from '#lib/mongo.ts';
+import { ObjectId } from 'mongodb';
 
 export async function POST(event: RequestEvent) {
     const request = event.request;
@@ -12,8 +13,11 @@ export async function POST(event: RequestEvent) {
     }
 
     await db.collection('routes').insertOne({
-        userId: locals.user.id,
-        path
+        userId: new ObjectId(locals.user.id),
+        name: `${path[0]} → ${path[path.length - 1]}`,
+        path,
+        estimatedTime: null,
+        createdAt: new Date()
     });
 
     return new Response();

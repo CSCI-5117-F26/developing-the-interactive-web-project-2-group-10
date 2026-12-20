@@ -5,6 +5,7 @@
     import { MapPin, UserRoundStar, ArrowLeft } from '@lucide/svelte';
     import Graph from 'node-dijkstra';
     import { graph } from '../../../lib/grouph';
+    import { goto } from '$app/navigation';
 
     let start = $state(null)
     let end = $state(null)
@@ -43,7 +44,45 @@
         route.addNode(building, weights);
     }
 
-    route.path(start.name, end.name);
+    function findPath() {
+        if (!start || !end) {
+            return;
+        }
+
+        const result = route.path(start.name, end.name);
+
+        if (!result) {
+            return;
+        }
+
+        path = [];
+
+        for (let i = 0; i < result.length; i++) {
+            path.push(result[i]);
+
+            if (i < result.length - 1) {
+                path.push(graph[result[i]][result[i + 1]].id);
+            }
+        }
+    }
+
+    async function saveRoute(event: SubmitEvent) {
+        event.preventDefault();
+        path = [];
+        findPath();
+        if (!path.length) return;
+
+        try {
+            const response = await fetch('/routes/new', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ path })
+            });
+            alert(response.ok && !response.redirected ? 'Route saved!' : 'Could not save route');
+        } catch {
+            alert('Could not save route');
+        }
+    }
 
 </script>
 
@@ -62,15 +101,17 @@
         </button>
     </div>
 
+    <form onsubmit={saveRoute}>
     <div class="absolute bottom-5 right-3 z-10">
         <button onclick={() => selectingStart = true}>
             <UserRoundStar size={20} color="purple" />
             Save
         </button>
     </div>
+    </form>
 
     <div class="absolute bottom-5 left-3 z-10">
-        <button onclick={() => window.history.back()}>
+        <button onclick={() => goto("/")}>
             <ArrowLeft size={20} color="purple" />
             Back
         </button>
