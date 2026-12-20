@@ -6,6 +6,8 @@
     import Graph from 'node-dijkstra';
     import { graph } from '../../../lib/grouph';
     import { goto } from '$app/navigation';
+    import { driver } from 'driver.js';
+    import 'driver.js/dist/driver.css';
 
     let start = $state(null)
     let end = $state(null)
@@ -84,6 +86,64 @@
         }
     }
 
+    const SEEN_KEY2 = 'gogogo';
+
+    const driverObj = driver({
+        showButtons: ['next', 'close', 'previous'],
+        showProgress: true,
+        disableActiveInteraction: true,
+
+        onDestroyed: () => localStorage.setItem(SEEN_KEY2, '1'),
+
+        steps: [
+            {
+                popover: {
+                    title: 'Create a route',
+                    description: 'Choose two buildings on the map to plan your route.',
+                    showButtons: ['next']
+                }
+            },
+            {
+                element: '#start',
+                popover: {
+                    title: 'Select Start',
+                    description: 'Click a building on the map to set your starting point. Use this button to change it later.'
+                }
+            },
+            {
+                element: '#end',
+                popover: {
+                    title: 'Select End',
+                    description: 'Select this button, then click your destination on the map.'
+                }
+            },
+            {
+                element: '#save',
+                popover: {
+                    title: 'Save your route',
+                    description: 'Once both buildings are selected, click Save to add the route to My Routes.'
+                }
+            },
+            {
+                element: '#back',
+                popover: {
+                    title: 'click to back to homepage',
+                    // description: 'Once both buildings are selected, click Save to add the route to My Routes.'
+                }
+            }
+        ],
+		onDestroyStarted: (element, step, { reason }) => {
+    if (reason === "done" || confirm("Are you sure?")) {
+      driverObj.destroy();
+    }
+  },
+    });
+
+    onMount(() => {
+        if (!localStorage.getItem(SEEN_KEY2)) {
+            driverObj.drive();
+        }
+    });
 </script>
 
 <main>
@@ -91,11 +151,11 @@
     <iframe src="/map.html" title="creat new routes" class="h-full w-full border-0"></iframe>
 
     <div class="absolute top-5 right-5 z-10 flex sm:justify-end gap-3">
-        <button onclick={() => selectingStart = true}>
+        <button id="start" onclick={() => selectingStart = true}>
             <MapPin size={20} color="purple" />
             {start?.name ?? 'Select Start'}
         </button>
-        <button onclick={() => selectingStart = false}>
+        <button id="end" onclick={() => selectingStart = false}>
             <MapPin size={20} color="purple" />
             {end?.name ?? 'Select End'}
         </button>
@@ -103,7 +163,7 @@
 
     <form onsubmit={saveRoute}>
     <div class="absolute bottom-5 right-3 z-10">
-        <button onclick={() => selectingStart = true}>
+        <button id="save" onclick={() => selectingStart = true}>
             <UserRoundStar size={20} color="purple" />
             Save
         </button>
@@ -111,7 +171,7 @@
     </form>
 
     <div class="absolute bottom-5 left-3 z-10">
-        <button onclick={() => goto("/")}>
+        <button id="back" onclick={() => goto("/")}>
             <ArrowLeft size={20} color="purple" />
             Back
         </button>

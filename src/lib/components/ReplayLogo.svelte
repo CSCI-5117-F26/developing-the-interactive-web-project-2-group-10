@@ -83,6 +83,7 @@
 
 	function replayFeatureAnnouncement() {
 		localStorage.removeItem(SEEN_KEY);
+		localStorage.removeItem('gogogo');
 		showFeatureAnnouncement();
 	}
 
