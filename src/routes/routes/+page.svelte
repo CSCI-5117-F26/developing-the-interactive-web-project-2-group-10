@@ -52,6 +52,7 @@
 
     <div id="routes-list" class="panel_list">
         {#each routeGroups as routeGroup (routeGroup.name)}
+            <div class="grid">
             <Button type="button" variant="ghost" class="route_card">
                 <div class="delete" onclick={() => deleteRoute(routeGroup._id)}>
                     <X size={20} strokeWidth={2.3} />
@@ -61,6 +62,8 @@
                     <small class="route_detail">{routeGroup.estimatedTime} Mins</small>
                 </span>
             </Button>
+            <a href={'/routes/new?edit=' + routeGroup._id}>Edit</a>
+            </div>
         {/each}
     </div>
 </section>

@@ -11,6 +11,8 @@
 
     let start = $state(null)
     let end = $state(null)
+    let id = $state('');
+    let name = $state('');
     let selectingStart = $state(true);
     let path: (string | number)[] = [];
 
@@ -78,9 +80,10 @@
             const response = await fetch('/routes/new', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ path })
+                body: JSON.stringify({ path, id, name })
             });
             alert(response.ok && !response.redirected ? 'Route saved!' : 'Could not save route');
+            if (id) goto('/routes');
         } catch {
             alert('Could not save route');
         }
@@ -139,7 +142,16 @@
   },
     });
 
-    onMount(() => {
+    onMount(async () => {
+        id = new URLSearchParams(window.location.search).get('edit') || '';
+        if (id) {
+            const response = await fetch('/api/route');
+            const data = await response.json();
+            const saved = data.results.find((saved: any) => saved._id === id);
+            name = saved.name;
+            start = { name: saved.path[0] } as any;
+            end = { name: saved.path[saved.path.length - 1] } as any;
+        }
         if (!localStorage.getItem(SEEN_KEY2)) {
             driverObj.drive();
         }
@@ -149,6 +161,9 @@
 <main>
 <div class="relative h-dvh">
     <iframe src="/map.html" title="creat new routes" class="h-full w-full border-0"></iframe>
+    {#if id}
+        <input aria-label="Route name" bind:value={name} class="absolute top-20 right-5 z-10 bg-white" />
+    {/if}
 
     <div class="absolute top-5 right-5 z-10 flex sm:justify-end gap-3">
         <button id="start" onclick={() => selectingStart = true}>
@@ -165,15 +180,15 @@
     <div class="absolute bottom-5 right-3 z-10">
         <button id="save" onclick={() => selectingStart = true}>
             <UserRoundStar size={20} color="purple" />
-            Save
+            {id ? 'Save Changes' : 'Save'}
         </button>
     </div>
     </form>
 
     <div class="absolute bottom-5 left-3 z-10">
-        <button id="back" onclick={() => goto("/")}>
+        <button id="back" onclick={() => goto(id ? '/routes' : '/')}>
             <ArrowLeft size={20} color="purple" />
-            Back
+            {id ? 'Cancel' : 'Back'}
         </button>
     </div>
 </div>

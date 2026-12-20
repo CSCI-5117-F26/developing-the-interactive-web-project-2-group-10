@@ -6,10 +6,18 @@ export async function POST(event: RequestEvent) {
     const request = event.request;
     const locals = event.locals;
 
-    const { path } = await request.json();
+    const { path, id, name } = await request.json();
 
     if (!locals.user) {
         return 0;
+    }
+
+    if (id) {
+        await db.collection('routes').updateOne(
+            { _id: new ObjectId(id), userId: new ObjectId(locals.user.id) },
+            { $set: { name, path } }
+        );
+        return new Response();
     }
 
     await db.collection('routes').insertOne({
