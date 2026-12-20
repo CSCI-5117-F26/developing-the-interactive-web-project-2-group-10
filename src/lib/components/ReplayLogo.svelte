@@ -22,16 +22,8 @@
 		driverObj.highlight({
 			element: '.layer-controls button',
 			popover: {
-				title: 'New: export to PDF',
-				description: 'Download any report as a PDF.',
-				showButtons: ['close']
-			}
-		});
-		driverObj.highlight({
-			element: '.layer-controls button',
-			popover: {
-				title: 'New: export to PDF',
-				description: 'Download any report as a PDF.',
+				title: 'Welcome to Gopher GO!',
+				description: 'Let me show you how to use it.',
 				showButtons: ['close']
 			}
 		});
