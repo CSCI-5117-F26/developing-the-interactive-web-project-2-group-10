@@ -152,6 +152,7 @@
 			layer.bindPopup(`<strong>${name}</strong>`);
 			layer.on('click', () => {
 				selectLocation(id, name);
+				gopherWayMap.panTo(layer.getBounds().getCenter());
 				searchBuilding([{ name, location: feature.geometry }]);
 			});
 		}
