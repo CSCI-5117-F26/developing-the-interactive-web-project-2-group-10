@@ -15,19 +15,71 @@
 	const SEEN_KEY = 'seen-pdf-export';
 
 	function showFeatureAnnouncement() {
-		const driverObj = driver({
-			onDestroyed: () => localStorage.setItem(SEEN_KEY, '2')
-		});
+    const driverObj = driver({
+        showButtons: ['next', 'close', 'previous'],
+        onElementMissing: 'previousAction',
+		// allowClose: false,
+  		showProgress: true,
 
-		driverObj.highlight({
-			element: '.layer-controls button',
-			popover: {
-				title: 'Welcome to Gopher GO!',
-				description: 'Let me show you how to use it.',
-				showButtons: ['close']
-			}
-		});
-	}
+        onDestroyed: () => localStorage.setItem(SEEN_KEY, '1'),
+
+        steps: [
+            {
+				advanceOn: "click",
+                popover: {
+                    title: 'Welcome to GopherGo!',
+                    description: 'Let me show you how to use it.',
+					showButtons: ['next'],
+                }
+            },
+            {
+                element: '.search_box',
+                popover: {
+                    title: 'Search Buildings Here',
+                    description: 'Search for any building on campus.'
+                }
+            },
+            {
+                element: '.current_button',
+                popover: {
+                    title: 'Current Location',
+                    description: 'Find your current location on the map.'
+                }
+            },
+            {
+                element: '.toggle_button',
+                advanceOn: 'click',
+                allowedElements: '#routes-list',
+                popover: {
+                    title: 'My Routes',
+                    instruction: 'Click the arrow to expand your routes.'
+                }
+            },
+            {
+                element: '#routes-list',
+                waitForElement: 500,
+                popover: {
+                    title: 'Saved Routes',
+                    description: 'Your saved routes will appear here.'
+                }
+            },
+            {
+                element: '.new_button',
+                popover: {
+                    title: 'Create a New Route',
+                    description: 'Click here to create your own route.'
+                }
+            }
+        ],
+		onDestroyStarted: (element, step, { reason }) => {
+    if (reason === "done" || confirm("Are you sure?")) {
+      driverObj.destroy();
+    }
+  },
+    });
+
+    driverObj.drive();
+}
 
 	function replayFeatureAnnouncement() {
 		localStorage.removeItem(SEEN_KEY);
