@@ -71,7 +71,11 @@
 		await handleTest();
 		L = window.L;
 
-		gopherWayMap = L.map('gopher-way-map');
+		gopherWayMap = L.map('gopher-way-map', {
+			maxBounds: [[44.960, -93.260], [44.998, -93.168]],
+			maxBoundsViscosity: 1,
+			minZoom: 12
+		});
 		window.addEventListener('show-location', () => {
 			gopherWayMap.locate({ setView: true, maxZoom: 16 });
 		});
