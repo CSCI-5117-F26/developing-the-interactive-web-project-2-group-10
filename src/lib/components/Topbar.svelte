@@ -8,13 +8,24 @@
 	interface Props {
 		searchQuery?: string;
 		searchBuilding?: Function;
-		searchResults?: string;
+		searchResults?: { name: string; location: any }[];
 	}
 
-	let { searchQuery = $bindable(''), searchBuilding = $bindable(() => {}), searchResults = $bindable('') }: Props = $props();
+	let { 
+		searchQuery = $bindable(''),
+		searchBuilding = $bindable(() => {}),
+		searchResults = []
+	}: Props = $props();
 	let session = authClient.useSession();
 	let avatarFailed = $state(false);
 	let avatarUrl = $derived(!avatarFailed ? ($session.data?.user.image ?? null) : null);
+
+	function handleSubmit(event: SubmitEvent) {
+		event.preventDefault();
+		if (searchResults.length > 0) {
+			searchBuilding(searchResults);
+		}
+	}
 </script>
 
 <header class="topbar">
@@ -23,7 +34,7 @@
 			<ReplayLogo compact />
 		</div>
 
-		<form class="search_box" onsubmit={(event) => event.preventDefault()}>
+		<form class="search_box" onsubmit={handleSubmit}>
 			<Search size={25} />
 			<Input
 				bind:value={searchQuery}
