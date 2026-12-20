@@ -65,6 +65,7 @@
             },
             {
                 element: '.new_button',
+				disableActiveInteraction: true,
                 popover: {
                     title: 'Create a New Route',
                     description: 'Click here to create your own route.'
