@@ -22,9 +22,17 @@
 
 	function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
+		open = false;
 		if (searchResults.length > 0) {
 			searchBuilding(searchResults);
 		}
+	}
+
+	let open = $state(false);
+
+	function pick(building) {
+		searchBuilding([building]);
+		open = false;
 	}
 </script>
 
@@ -38,10 +46,20 @@
 			<Search size={25} />
 			<Input
 				bind:value={searchQuery}
+				oninput={() => (open = true)}
 				placeholder="Search buildings"
 				type="search"
 				class="search_input"
 			/>
+			{#if open && searchQuery && searchResults.length}
+				<ul class="search_dropdown">
+					{#each searchResults as building}
+						<li>
+							<button onclick={() => pick(building)}>{building.name}</button>
+						</li>	
+					{/each}
+				</ul>
+			{/if}
 			{#if searchQuery}
 				<Button
 					type="button"
@@ -131,5 +149,28 @@
 		height: 1.75rem;
 		border: 2px solid #fff;
 		border-radius: 50%;
+	}
+	:global(.search_box) {
+    position: relative;
+	}
+
+	:global(.search_dropdown) {
+		z-index: 2000;
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		background: #fff;
+		border: 1px solid #ccc;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	:global(.search_dropdown button) {
+		display: block;
+		width: 100%;
+		text-align: left;
+		padding: 0.5rem;
 	}
 </style>
