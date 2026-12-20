@@ -3,6 +3,8 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import { MapPin, UserRoundStar, ArrowLeft } from '@lucide/svelte';
+    import Graph from 'node-dijkstra';
+    import { graph } from '../../../lib/grouph';
 
     let start = $state(null)
     let end = $state(null)
@@ -10,7 +12,7 @@
     let path: (string | number)[] = [];
 
     onMount(() => {
-        function selectLocation(event) {
+        function selectLocation(event: CustomEvent) {
             const buliding = event.detail;
 
             if (selectingStart) {
@@ -28,6 +30,20 @@
             window.removeEventListener('select-location', selectLocation);
         };
     });
+
+    const route = new Graph();
+
+    for (const building in graph) {
+        const weights: { [neighborhood: string]: number } = {};
+
+        for (const neighbor in graph[building]) {
+            weights[neighbor] = graph[building][neighbor].d;
+        }
+
+        route.addNode(building, weights);
+    }
+
+    route.path(start.name, end.name);
 
 </script>
 

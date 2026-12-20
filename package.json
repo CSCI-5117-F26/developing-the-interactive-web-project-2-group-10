@@ -27,6 +27,7 @@
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/leaflet": "^1.9.23",
 		"@types/node": "^24",
+		"@types/node-dijkstra": "^2.5.6",
 		"bits-ui": "^2.24.0",
 		"cn": "^0.5.2",
 		"eslint": "^10.15.0",
@@ -58,6 +59,7 @@
 		"leaflet": "^2.0.0-beta.6",
 		"lucide": "^1.88.0",
 		"lucide-svelte": "^1.0.1",
-		"mongodb": "^7.9.1"
+		"mongodb": "^7.9.1",
+		"node-dijkstra": "^2.5.1"
 	}
 }

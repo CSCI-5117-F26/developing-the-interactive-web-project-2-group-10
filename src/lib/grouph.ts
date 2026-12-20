@@ -1,4 +1,4 @@
-export const graph = {
+export const graph : {[building: string]: {[neighborhood: string]: {d: number; id: number}}} = {
     //below are only west bank
 
 	'Heller Hall': {'Wilson Library': {d: 30, id: 10}, 'Blegen Hall': {d: 50, id: 11}},
