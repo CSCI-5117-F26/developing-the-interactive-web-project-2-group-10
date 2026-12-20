@@ -1,6 +1,6 @@
 <!-- <h1>New Route</h1> -->
 
-<script>
+<script lang="ts">
     import { onMount } from 'svelte';
     import { MapPin, UserRoundStar } from '@lucide/svelte';
 
