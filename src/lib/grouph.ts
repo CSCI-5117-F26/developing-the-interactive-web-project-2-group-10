@@ -46,11 +46,45 @@ export const graph : {[building: string]: {[neighborhood: string]: {d: number; i
 	'Biological Sciences': {'Snyder Hall': {d: 36, id: 74}},
 	'Veterinary Diagnostic Laboratory': {'Veterinary Medical Ctr South': {d: 54, id: 70}},
 	'Ecology Bldg': {'Gortner Laboratory': {d: 52, id: 94}, 'McNeal Hall': {d: 40, id: 41}, 'Borlaug Hall': {d: 116, id: 75}},
-	'Stakman Hall': {'Borlaug Hall': {d: 49, id: 78}, 'Christensen Laboratory': {d: 21, id: 110}}
+	'Stakman Hall': {'Borlaug Hall': {d: 49, id: 78}, 'Christensen Laboratory': {d: 21, id: 110}},
 
     //above are only st paul
 
+	// east bank, northrop part needs discussion
+	'Ford Hall': {'Murphy Hall': {d: null, id: null}},
+	'Tate Hall': {'Murphy Hall': {d: null, id: null}},
+	'Vincent Hall': {'Murphy Hall': {d: null, id: null}},
+	'Murphy Hall': {'Ford Hall': {d: null, id: null}, 'Tate Hall': {d: null, id: null}, 'Vincent Hall': {d: null, id: null}},
 
+	'Keller Hall': {'Mechanical Engineering': {d: null, id: null}, 'Amundson Hall': {d: null, id: null}},
+	'Mechanical Engineering': {'Keller Hall':{d: null, id: null},'Rapson Hall': {d: null, id: null}, 'Lind Hall':{d: null, id: null}, 'Akerman Hall': {d: null, id: null}},
+	'Amundson Hall': {'Keller Hall': {d: null, id: null}},
+	'Civil Engineering':{'Shepherd Laboratories': {d: null, id: null},'Rapson Hall': {d: null, id: null}},
+	'Shepherd Laboratories':{'Rapson Hall': {d: null, id: null},'Akerman Hall': {d: null, id: null}, 'Civil Engineering Bldg': {d: null, id: null}},
+	'Lind Hall': {'Mechanical Engineering': {d: null, id: null}},
+	'Akerman Hall':{'Mechanical Engineering': {d: null, id: null}, 'Shepherd Laboratories':{d: null, id: null}},
+	'Rapson Hall':{'Mechanical Engineering': {d: null, id: null}, 'Shepherd Laboratories': {d: null, id: null}, 'Civil Engineering': {d: null, id: null}},
 
+	//northrop await
+	'University Avenue Ramp': {'McNamara Alumni Ctr': {d: null, id: null}},
+	'McNamara Alumni Ctr': {'Graduate Minneapolis Hotel': {d: null, id: null}, 'University Avenue Ramp': {d: null, id: null}},
+	'Washington Avenue Ramp': {'Densford Hall': {d: null, id: null}, 'Graduate Minneapolis Hotel': {d: null, id: null}, 'Moos Tower': {d: null, id: null}},
+	'Graduate Minneapolis Hotel': {'McNamara Alumni Ctr': {d: null, id: null}, 'Washington Avenue Ramp': {d: null, id: null}},
+	'Molecular & Cellular Biology': {'Jackson Hall': {d: null, id: null}, 'Mayo Bldg & Additions': {d: null, id: null}, 'Moos Tower':{d: null, id: null} },
+	'Moos Tower': {'Densford Hall': {d: null, id: null}, 'Molecular & Cellular Biology': {d: null, id: null}, 'Phillips-Wangensteen Bldg': {d: null, id: null}, 'Washington Avenue Ramp': {d: null, id: null}},
+	'M Health Fairview Patient & Visitor Ramp': {'Health Sciences Education Ctr': {d: null, id: null}, 'University of Minnesota Medical Ctr - Fairview': {d: null, id: null}},
+	'Jackson Hall': {'Molecular & Cellular Biology': {d: null, id: null}},
+	'Diehl Hall': {'Phillips-Wangensteen Bldg': {d: null, id: null}, 'University of Minnesota Medical Ctr - Fairview': {d: null, id: null}},
+	'University of Minnesota Medical Ctr - Fairview': {'Diehl Hall': {d: null, id: null}, 'Dwan Variety Research Ctr': {d: null, id: null}, 'Health Sciences Education Ctr': {d: null, id: null}, 'M Health Fairview Patient & Visitor Ramp': {d: null, id: null}, 'Phillips-Wangensteen Bldg': {d: null, id: null}},
+	'Phillips-Wangensteen Bldg': {'Diehl Hall': {d: null, id: null}, 'Health Sciences Education Ctr': {d: null, id: null}, 'Mayo Bldg & Additions': {d: null, id: null}, 'Moos Tower': {d: null, id: null}, 'University of Minnesota Medical Ctr - Fairview': {d: null, id: null}},
+	'Mayo Bldg & Additions': {'Boynton Health Service': {d: null, id: null}, "Children's Rehabilitation Ctr": {d: null, id: null}, 'Dwan Variety Research Ctr': {d: null, id: null}, 'Molecular & Cellular Biology': {d: null, id: null}, 'Phillips-Wangensteen Bldg': {d: null, id: null}},
+	'Boynton Health Service': {'Coffman Memorial Union': {d: null, id: null}, 'Hasselmo Hall': {d: null, id: null}, 'Mayo Bldg & Additions': {d: null, id: null}},
+	'Hasselmo Hall': {'Boynton Health Service': {d: null, id: null}, 'Coffman Memorial Union': {d: null, id: null}},
+	'Coffman Memorial Union': {'Boynton Health Service': {d: null, id: null}, 'East River Road Garage': {d: null, id: null}, 'Hasselmo Hall': {d: null, id: null}},
+	'East River Road Garage': {'Coffman Memorial Union': {d: null, id: null}},
+	'Densford Hall': {'Moos Tower': {d: null, id: null}, 'Washington Avenue Ramp': {d: null, id: null}},
+	'Health Sciences Education Ctr': {'M Health Fairview Patient & Visitor Ramp': {d: null, id: null}, 'Phillips-Wangensteen Bldg': {d: null, id: null}, 'University of Minnesota Medical Ctr - Fairview': {d: null, id: null}},
+    "Children's Rehabilitation Ctr": {'Mayo Bldg & Additions': {d: null, id: null}},
+	'Dwan Variety Research Ctr': {'Mayo Bldg & Additions': {d: null, id: null}, 'University of Minnesota Medical Ctr - Fairview': {d: null, id: null}},
 
 };
