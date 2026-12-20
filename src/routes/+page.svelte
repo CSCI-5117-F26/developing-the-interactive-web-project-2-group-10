@@ -67,7 +67,14 @@
 		layer.openPopup();
 
 		currentBuildingLayer = layer;
-	};
+	}
+
+	function deselectBuilding() {
+		if (currentBuildingLayer) {
+			gopherWayMap.removeLayer(currentBuildingLayer);
+			currentBuildingLayer = undefined;
+		}
+	}
 
 	onMount(async () => {
 		loadRoutes();
@@ -86,6 +93,8 @@
 		gopherWayMap.on('locationfound', (event) => {
 			L.circleMarker(event.latlng, { interactive: false }).addTo(gopherWayMap);
 		});
+
+		gopherWayMap.on('click', deselectBuilding);
 
 		L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 			maxZoom: 19,
@@ -143,12 +152,13 @@
 			layer.bindPopup(`<strong>${name}</strong>`);
 			layer.on('click', () => {
 				selectLocation(id, name);
+				searchBuilding([{ name, location: feature.geometry }]);
 			});
 		}
 
 		const buildingOptions = {
 			style: secondaryStyle,
-			onEachFeature: bindBuilding
+			onEachFeature: bindBuilding,
 		};
 
 		fetch('/data/gopher-way-connected-buildings.geojson')
