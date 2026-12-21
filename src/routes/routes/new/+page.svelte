@@ -178,7 +178,7 @@
 
     <form onsubmit={saveRoute}>
     <div class="absolute bottom-5 right-3 z-10">
-        <button id="save" onclick={() => selectingStart = true}>
+        <button class="hover:bg-gray-200 active:bg-gray-300" id="save" onclick={() => selectingStart = true}>
             <UserRoundStar size={20} color="purple" />
             {id ? 'Save Changes' : 'Save'}
         </button>
