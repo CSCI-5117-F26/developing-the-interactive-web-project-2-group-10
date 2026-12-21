@@ -74,7 +74,10 @@
         event.preventDefault();
         path = [];
         findPath();
-        if (!path.length) return;
+        if (!path.length) {
+            alert('Could not save route, gopher way is not connected')
+            return;
+        } 
 
         try {
             const response = await fetch('/routes/new', {
