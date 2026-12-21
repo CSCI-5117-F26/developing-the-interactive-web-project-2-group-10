@@ -13,7 +13,7 @@
 	let { open = $bindable(false), routeGroups, routeHighlight }: Props = $props();
 
 	function showLocation() {
-		document.querySelector('iframe')?.contentWindow?.dispatchEvent(new Event('show-location'));
+		window.dispatchEvent(new Event('show-location'));
 	}
 </script>
 
