@@ -47,7 +47,7 @@
 
 	{#if open}
 		<div id="routes-list" class="panel_list">
-			{#each routeGroups as routeGroup (routeGroup.name)}
+			{#each routeGroups as routeGroup (routeGroup._id)}
 				<Button type="button" variant="ghost" class="route_card" onclick={() => routeHighlight(routeGroup.path)}>
 					<span class="route_text">
 						<strong class="route_title">{routeGroup.name}</strong>

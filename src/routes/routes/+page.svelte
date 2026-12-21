@@ -51,7 +51,7 @@
 	<Separator class="panel_separator" />
 
     <div id="routes-list" class="panel_list">
-        {#each routeGroups as routeGroup (routeGroup.name)}
+        {#each routeGroups as routeGroup (routeGroup._id)}
             <div class="grid">
             <Button type="button" variant="ghost" class="route_card">
                 <div class="delete" onclick={() => deleteRoute(routeGroup._id)}>
