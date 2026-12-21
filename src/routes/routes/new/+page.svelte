@@ -169,18 +169,22 @@
     {/if}
 
     <div class="absolute top-5 right-5 z-10 flex sm:justify-end gap-3">
-        <button id="start" onclick={() => selectingStart = true}>
-            <MapPin size={20} color="purple" />
-            {start?.name ?? 'Select Start'}
-        </button>
-        <button id="end" onclick={() => selectingStart = false}>
-            <MapPin size={20} color="purple" />
-            {end?.name ?? 'Select End'}
-        </button>
+        <div class="select" class:border-2={selectingStart}>
+            <button id="start" onclick={() => selectingStart = true}>
+                <MapPin size={20} color="purple" />
+                {start?.name ?? 'Select Start'}
+            </button>
+        </div>
+        <div class="select" class:border-2={!selectingStart}>
+            <button id="end" onclick={() => selectingStart = false}>
+                <MapPin size={20} color="purple" />
+                {end?.name ?? 'Select End'}
+            </button>
+        </div>
     </div>
 
     <form onsubmit={saveRoute}>
-    <div class="absolute bottom-5 right-3 z-10">
+    <div class="element absolute bottom-5 right-3 z-10">
         <button class="hover:bg-gray-200 active:bg-gray-300" id="save" onclick={() => selectingStart = true}>
             <UserRoundStar size={20} color="purple" />
             {id ? 'Save Changes' : 'Save'}
@@ -188,7 +192,7 @@
     </div>
     </form>
 
-    <div class="absolute bottom-5 left-3 z-10">
+    <div class="element absolute bottom-5 left-3 z-10">
         <button id="back" onclick={() => goto(id ? '/routes' : '/')}>
             <ArrowLeft size={20} color="purple" />
             {id ? 'Cancel' : 'Back'}
@@ -196,3 +200,29 @@
     </div>
 </div>
 </main>
+
+<style>
+    .select {
+        align-items: center;
+        align-content: center;
+        padding: 5px;
+        align-content: center;
+        width: 90px;
+        font-size: 12px;
+        background-color: white;
+        border-radius: 5px;
+        border-color: #7a0019;
+    }
+
+    .element {
+        align-items: center;
+        align-content: center;
+        padding: 5px;
+        align-content: center;
+        width: 50px;
+        font-size: 12px;
+        background-color: white;
+        border-radius: 5px;
+        border-color: #7a0019;
+    }
+</style>
