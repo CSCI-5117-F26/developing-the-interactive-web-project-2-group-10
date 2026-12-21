@@ -7,9 +7,10 @@
 	interface Props {
 		open?: boolean;
 		routeGroups: [];
+		routeHighlight: any;
 	}
 
-	let { open = $bindable(false), routeGroups }: Props = $props();
+	let { open = $bindable(false), routeGroups, routeHighlight }: Props = $props();
 
 	function showLocation() {
 		document.querySelector('iframe')?.contentWindow?.dispatchEvent(new Event('show-location'));
@@ -47,7 +48,7 @@
 	{#if open}
 		<div id="routes-list" class="panel_list">
 			{#each routeGroups as routeGroup (routeGroup.name)}
-				<Button type="button" variant="ghost" class="route_card">
+				<Button type="button" variant="ghost" class="route_card" onclick={() => routeHighlight(routeGroup.path)}>
 					<span class="route_text">
 						<strong class="route_title">{routeGroup.name}</strong>
 						<small class="route_detail">{routeGroup.estimatedTime} Mins</small>

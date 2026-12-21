@@ -19,6 +19,8 @@
 		)
 	);
 	let routeGroups = $state([]);
+	let hallway: any;
+	let routeLayer: any;
 
 	$effect(() => {
 		if (!dev && !$session.isPending && !$session.data) {
@@ -76,6 +78,18 @@
 		}
 	}
 
+	function routeHighlight(path) {
+		if (routeLayer) routeLayer.remove();
+
+		routeLayer = L.geoJSON(hallway, {
+			filter: (line) => path.includes(line.properties.OBJECTID),
+			style: { color: 'oklch(70.7% 0.165 254.624)', weight: 8 }
+		}).addTo(gopherWayMap);
+
+		gopherWayMap.invalidateSize();
+		gopherWayMap.fitBounds(routeLayer.getBounds());
+	}
+
 	onMount(async () => {
 		loadRoutes();
 		await handleTest();
@@ -110,6 +124,7 @@
 				return response.json();
 			})
 			.then((gopherWayData) => {
+				hallway = gopherWayData;
 				const gopherWayLayer = L.geoJSON(gopherWayData, {
 					style: {
 						color: '#7a0019',
@@ -211,5 +226,5 @@
 	</div>
 
 	<Topbar bind:searchQuery bind:searchBuilding {searchResults}/>
-	<RoutesPanel bind:open={routesOpen} {routeGroups} />
+	<RoutesPanel bind:open={routesOpen} {routeGroups} {routeHighlight} />
 </main>
