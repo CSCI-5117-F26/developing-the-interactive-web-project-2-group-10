@@ -51,7 +51,6 @@
 				<Button type="button" variant="ghost" class="route_card" onclick={() => routeHighlight(routeGroup.path)}>
 					<span class="route_text">
 						<strong class="route_title">{routeGroup.name}</strong>
-						<small class="route_detail">{routeGroup.estimatedTime} Mins</small>
 					</span>
 				</Button>
 			{/each}

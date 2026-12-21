@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Route, X, ChevronLeft, Plus } from '@lucide/svelte';
+	import { Route, X, ChevronLeft, Plus, Pencil } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { onMount } from 'svelte';
@@ -54,15 +54,16 @@
         {#each routeGroups as routeGroup (routeGroup._id)}
             <div class="grid">
             <Button type="button" variant="ghost" class="route_card">
+                <div class="edit" onclick={() => window.location.href='/routes/new?edit=' + routeGroup._id}>
+                    <Pencil size={20} strokeWidth={2.3} />
+                </div>
                 <div class="delete" onclick={() => deleteRoute(routeGroup._id)}>
                     <X size={20} strokeWidth={2.3} />
                 </div>
                 <span class="route_text">
                     <strong class="route_title">{routeGroup.name}</strong>
-                    <small class="route_detail">{routeGroup.estimatedTime} Mins</small>
                 </span>
             </Button>
-            <a href={'/routes/new?edit=' + routeGroup._id}>Edit</a>
             </div>
         {/each}
     </div>
@@ -76,7 +77,7 @@
 	.routes_panel {
 		display: flex;
 		width: 100%;
-		max-height: min(45vh, 25rem);
+		max-height: min(100vh, 25rem);
 		flex-shrink: 0;
 		flex-direction: column;
 		overflow-y: auto;
@@ -200,6 +201,12 @@
         position: absolute;
         top: 0.5rem;
         right: 0.5rem;
+    }
+
+    :global(.edit) {
+        position: absolute;
+        top: 0.5rem;
+        right: 2rem;
     }
 
     :global(.back) {
