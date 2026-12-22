@@ -4,6 +4,7 @@
 	import { driver } from 'driver.js';
 	import 'driver.js/dist/driver.css';
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 
 	interface Props {
 		class?: string;
@@ -85,6 +86,7 @@
 	function replayFeatureAnnouncement() {
 		localStorage.removeItem(SEEN_KEY);
 		localStorage.removeItem('gogogo');
+        goto("/");
 		showFeatureAnnouncement();
 	}
 
