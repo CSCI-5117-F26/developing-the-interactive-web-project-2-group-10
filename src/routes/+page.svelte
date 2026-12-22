@@ -8,6 +8,7 @@
 
 	let L: any;
 	let gopherWayMap: any;
+	let dot: any;
 	let session = authClient.useSession();
 	let searchQuery = $state('');
 	let routesOpen = $state(false);
@@ -92,6 +93,16 @@
 		gopherWayMap.fitBounds(routeLayer.getBounds());
 	}
 
+	async function getRoute(routeId) {
+		const response = await fetch('/api/route');
+		const data = await response.json();
+		const selectedRoute = data.results.find((route) => route._id == routeId);
+
+		if (selectedRoute) {
+			routeHighlight(selectedRoute.path);
+		}
+	}
+
 	onMount(async () => {
 		loadRoutes();
 		await handleTest();
@@ -107,7 +118,8 @@
 		});
 
 		gopherWayMap.on('locationfound', (event) => {
-			L.circleMarker(event.latlng, { interactive: false }).addTo(gopherWayMap);
+			if (dot) dot.setLatLng(event.latlng);
+			else dot = L.circleMarker(event.latlng, { interactive: false }).addTo(gopherWayMap);
 		});
 
 		gopherWayMap.on('click', deselectBuilding);
@@ -201,6 +213,11 @@
 					}
 				);
 			});
+
+			let routeId = new URLSearchParams(window.location.search).get('route') ?? '-1';
+			if (routeId != -1) {
+				getRoute(routeId);
+			}
 	})
 </script>
 
