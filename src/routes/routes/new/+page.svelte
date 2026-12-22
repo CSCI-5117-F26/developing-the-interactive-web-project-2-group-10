@@ -8,6 +8,7 @@
     import { goto } from '$app/navigation';
     import { driver } from 'driver.js';
     import 'driver.js/dist/driver.css';
+    import Topbar from '#lib/components/Topbar.svelte';
 
     let start = $state(null)
     let end = $state(null)
@@ -17,6 +18,21 @@
     let path: (string | number)[] = [];
     let centers: Record<string, number[]> = {};
     let connectors: any[] = [];
+    let searchQuery = $state('');
+    let L: any;
+	let gopherWayMap: any;
+	// let searchQuery = $state('');
+	let routesOpen = $state(false);
+	let buildings = $state([]);
+	let currentBuildingLayer = $state();
+	let searchResults = $derived(
+		buildings.filter((building) =>
+			building.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
+		)
+	);
+	let routeGroups = $state([]);
+	let hallway: any;
+	let routeLayer: any;
 
     onMount(() => {
         function selectLocation(event: CustomEvent) {
@@ -218,28 +234,58 @@
             driverObj.drive();
         }
     });
+    function searchBuilding(buildings) {
+    const building = buildings[0];
+
+    if (!building) return;
+
+    searchQuery = building.name;
+
+    document.querySelector('iframe')?.contentWindow?.dispatchEvent(
+        new CustomEvent('search-building', {
+            detail: building
+        })
+    );
+}
+
+    onMount(async () => {
+    const response = await fetch('/data/campus-buildings.geojson');
+    const data = await response.json();
+
+    buildings = data.features.map((building) => ({
+        id: building.properties.SITE_BUILDING,
+        name: building.properties.BLDG_NAME_LABEL,
+        location: building.geometry
+    }));
+});
+
 </script>
 
-<main>
-<div class="relative h-dvh">
+<main class="flex h-dvh flex-col">
+<Topbar bind:searchQuery bind:searchBuilding {searchResults}/>
+<div class="relative flex flex-col min-h-0 flex-1">
     <iframe src="/map.html" title="creat new routes" class="h-full w-full border-0"></iframe>
     {#if id}
         <input aria-label="Route name" bind:value={name} class="absolute top-20 right-5 z-10 bg-white" />
     {/if}
 
     <div class="absolute top-5 right-5 z-10 flex sm:justify-end gap-3">
-        <button id="start" onclick={() => selectingStart = true}>
-            <MapPin size={20} color="purple" />
-            {start?.name ?? 'Select Start'}
-        </button>
-        <button id="end" onclick={() => selectingStart = false}>
-            <MapPin size={20} color="purple" />
-            {end?.name ?? 'Select End'}
-        </button>
+        <div class="select" class:border-2={selectingStart}>
+            <button id="start" onclick={() => selectingStart = true}>
+                <MapPin size={20} color="purple" />
+                {start?.name ?? 'Select Start'}
+            </button>
+        </div>
+        <div class="select" class:border-2={!selectingStart}>
+            <button id="end" onclick={() => selectingStart = false}>
+                <MapPin size={20} color="purple" />
+                {end?.name ?? 'Select End'}
+            </button>
+        </div>
     </div>
 
     <form onsubmit={saveRoute}>
-    <div class="absolute bottom-5 right-3 z-10">
+    <div class="element absolute bottom-5 right-3 z-10">
         <button class="hover:bg-gray-200 active:bg-gray-300" id="save" onclick={() => selectingStart = true}>
             <UserRoundStar size={20} color="purple" />
             {id ? 'Save Changes' : 'Save'}
@@ -247,7 +293,7 @@
     </div>
     </form>
 
-    <div class="absolute bottom-5 left-3 z-10">
+    <div class="element absolute bottom-5 left-3 z-10">
         <button id="back" onclick={() => goto(id ? '/routes' : '/')}>
             <ArrowLeft size={20} color="purple" />
             {id ? 'Cancel' : 'Back'}
@@ -255,3 +301,29 @@
     </div>
 </div>
 </main>
+
+<style>
+    .select {
+        align-items: center;
+        align-content: center;
+        padding: 5px;
+        align-content: center;
+        width: 90px;
+        font-size: 12px;
+        background-color: white;
+        border-radius: 5px;
+        border-color: #7a0019;
+    }
+
+    .element {
+        align-items: center;
+        align-content: center;
+        padding: 5px;
+        align-content: center;
+        width: 50px;
+        font-size: 12px;
+        background-color: white;
+        border-radius: 5px;
+        border-color: #7a0019;
+    }
+</style>
