@@ -78,13 +78,15 @@
 		}
 	}
 
-	function routeHighlight(path) {
+	function routeHighlight(path, connectors = []) {
 		if (routeLayer) routeLayer.remove();
 
-		routeLayer = L.geoJSON(hallway, {
-			filter: (line) => path.includes(line.properties.OBJECTID),
-			style: { color: 'oklch(70.7% 0.165 254.624)', weight: 8 }
-		}).addTo(gopherWayMap);
+		routeLayer = L.featureGroup([
+			L.geoJSON(hallway, {
+				filter: (line) => path.includes(line.properties.OBJECTID),
+				style: { color: 'oklch(70.7% 0.165 254.624)', weight: 8 } }),
+			...connectors.map((c) => L.geoJSON(c, { style: { color: 'oklch(70.7% 0.165 254.624)', weight: 8, dashArray: '8 8' } }))
+		]).addTo(gopherWayMap);
 
 		gopherWayMap.invalidateSize();
 		gopherWayMap.fitBounds(routeLayer.getBounds());

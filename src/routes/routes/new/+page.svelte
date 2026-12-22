@@ -15,6 +15,8 @@
     let name = $state('');
     let selectingStart = $state(true);
     let path: (string | number)[] = [];
+    let centers: Record<string, number[]> = {};
+    let connectors: any[] = [];
 
     onMount(() => {
         function selectLocation(event: CustomEvent) {
@@ -36,6 +38,16 @@
         };
     });
 
+    onMount(async () => {
+        for (const file of ['campus-buildings', 'gopher-way-connected-buildings']) {
+            const data = await (await fetch(`/data/${file}.geojson`)).json();
+            for (const f of data.features) {
+                const name = f.properties.BLDG_NAME_LABEL ?? f.properties.NAME;
+                centers[name] = f.geometry.coordinates.flat(Infinity).slice(0, 2);
+            }
+        }
+    });
+
     const route = new Graph();
 
     for (const building in graph) {
@@ -48,26 +60,73 @@
         route.addNode(building, weights);
     }
 
-    function findPath() {
-        if (!start || !end) {
-            return;
+    // function findPath() {
+    //     if (!start || !end) {
+    //         return;
+    //     }
+
+    //     const result = route.path(start.name, end.name);
+
+    //     if (!result) {
+    //         return;
+    //     }
+
+    //     path = [];
+
+    //     for (let i = 0; i < result.length; i++) {
+    //         path.push(result[i]);
+
+    //         if (i < result.length - 1) {
+    //             path.push(graph[result[i]][result[i + 1]].id);
+    //         }
+    //     }
+    // }
+
+    function nearest(from: string, names: Iterable<string>) {
+        const [x, y] = centers[from];
+        let best = '', bestD = Infinity;
+        for (const n of names) {
+            if (!centers[n]) continue;
+            const d = (centers[n][0] - x) ** 2 + (centers[n][1] - y) ** 2;
+            if (d < bestD) { bestD = d; best = n; }
         }
+        return best;
+    }
 
-        const result = route.path(start.name, end.name);
-
-        if (!result) {
-            return;
-        }
-
-        path = [];
-
-        for (let i = 0; i < result.length; i++) {
-            path.push(result[i]);
-
-            if (i < result.length - 1) {
-                path.push(graph[result[i]][result[i + 1]].id);
+    function reachable(from: string) {
+        const seen = new Set([from]);
+        const stack = [from];
+        while (stack.length) {
+            const n = stack.pop()!;
+            for (const m in graph[n] ?? {}) {
+                if (graph[n][m].d != null && !seen.has(m)) { seen.add(m); stack.push(m); }
             }
         }
+        return seen;
+    }
+
+    const line = (a: string, b: string) => ({ type: 'LineString', coordinates: [centers[a], centers[b]] });
+
+    function findPath() {
+        if (!start || !end) return;
+        connectors = [];
+
+        const startAnchor = start.name in graph ? start.name : nearest(start.name, Object.keys(graph));
+        const endAnchor = end.name in graph && reachable(startAnchor).has(end.name)
+            ? end.name
+            : nearest(end.name, reachable(startAnchor));
+
+        const result = route.path(startAnchor, endAnchor);
+        if (!result) return;
+
+        path = [];
+        for (let i = 0; i < result.length; i++) {
+            path.push(result[i]);
+            if (i < result.length - 1) path.push(graph[result[i]][result[i + 1]].id);
+        }
+
+        if (startAnchor !== start.name) { path.unshift(start.name); connectors.push(line(start.name, startAnchor)); }
+        if (endAnchor !== end.name) { path.push(end.name); connectors.push(line(endAnchor, end.name)); }
     }
 
     async function saveRoute(event: SubmitEvent) {
@@ -83,7 +142,7 @@
             const response = await fetch('/routes/new', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ path, id, name })
+                body: JSON.stringify({ path, id, name, connectors })
             });
             alert(response.ok && !response.redirected ? 'Route saved!' : 'Could not save route');
             if (id) goto('/routes');
