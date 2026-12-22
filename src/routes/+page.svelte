@@ -91,6 +91,16 @@
 		gopherWayMap.fitBounds(routeLayer.getBounds());
 	}
 
+	async function getRoute(routeId) {
+		const response = await fetch('/api/route');
+		const data = await response.json();
+		const selectedRoute = data.results.find((route) => route._id == routeId);
+
+		if (selectedRoute) {
+			routeHighlight(selectedRoute.path);
+		}
+	}
+
 	onMount(async () => {
 		loadRoutes();
 		await handleTest();
@@ -201,6 +211,11 @@
 					}
 				);
 			});
+
+			let routeId = new URLSearchParams(window.location.search).get('route') ?? '-1';
+			if (routeId != -1) {
+				getRoute(routeId);
+			}
 	})
 </script>
 

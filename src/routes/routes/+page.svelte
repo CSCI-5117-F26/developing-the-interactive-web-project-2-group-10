@@ -3,6 +3,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 
 	let routeGroups = $state([]);
 
@@ -52,12 +53,12 @@
 
     <div id="routes-list" class="panel_list">
         {#each routeGroups as routeGroup (routeGroup._id)}
-            <div class="grid">
+            <div class="grid" onclick={() => goto(`/?route=${routeGroup._id}`)}>
             <Button type="button" variant="ghost" class="route_card">
-                <div class="edit" onclick={() => window.location.href='/routes/new?edit=' + routeGroup._id}>
+                <div class="edit" onclick={() => {event?.stopPropagation(); window.location.href='/routes/new?edit=' + routeGroup._id}}>
                     <Pencil size={20} strokeWidth={2.3} />
                 </div>
-                <div class="delete" onclick={() => deleteRoute(routeGroup._id)}>
+                <div class="delete" onclick={() => {event?.stopPropagation(); deleteRoute(routeGroup._id)}}>
                     <X size={20} strokeWidth={2.3} />
                 </div>
                 <span class="route_text">
