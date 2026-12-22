@@ -35,6 +35,48 @@
 	></script>
 
 	<script>
+		let currentBuildingLayer;
+		let searchQuery = '';
+
+		function selectLocation(id, name) {
+		window.parent.dispatchEvent(
+			new CustomEvent('select-location', { detail: { id, name } })
+		);
+	}
+
+	function searchBuilding(building) {
+		if (currentBuildingLayer) {
+			gopherWayMap.removeLayer(currentBuildingLayer);
+		}
+
+		const layer = L.geoJSON(building[0].location);
+		const bounds = layer.getBounds();
+
+		if (bounds.isValid()) {
+			gopherWayMap.fitBounds(bounds.pad(0.5));
+		}
+		
+		searchQuery = building[0].name;
+		layer.bindPopup(`<strong>${searchQuery}</strong>`);
+		layer.addTo(gopherWayMap);
+		layer.openPopup();
+
+		currentBuildingLayer = layer;
+	}
+
+	function deselectBuilding() {
+		if (currentBuildingLayer) {
+			gopherWayMap.removeLayer(currentBuildingLayer);
+			currentBuildingLayer = undefined;
+		}
+	}
+
+		window.addEventListener('search-building', (event) => {
+			const building = event.detail;
+			selectLocation(building.id, building.name);
+			searchBuilding([building]);
+		});
+
 		const gopherWayMap = L.map('gopher-way-map', {
 			maxBounds: [[44.960, -93.260], [44.998, -93.168]],
 			maxBoundsViscosity: 1,
@@ -47,6 +89,8 @@
 		gopherWayMap.on('locationfound', (event) => {
 			L.circleMarker(event.latlng, { interactive: false }).addTo(gopherWayMap);
 		});
+
+		gopherWayMap.on('click', deselectBuilding);
 
 		L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 			maxZoom: 19,
@@ -81,7 +125,7 @@
 				}).addTo(gopherWayMap);
 
 				const gopherWayBounds = gopherWayLayer.getBounds();
-				if (gopherWayBounds.isValid()) {
+				if (!currentBuildingLayer && gopherWayBounds.isValid()) {
 					gopherWayMap.fitBounds(gopherWayBounds.pad(0.05));
 				}
 			})
@@ -112,9 +156,9 @@
 
 			layer.bindPopup(`<strong>${name}</strong>`);
 			layer.on('click', () => {
-				window.parent.dispatchEvent(
-					new CustomEvent('select-location', { detail: { id, name } })
-				);
+				selectLocation(id, name);
+				gopherWayMap.panTo(layer.getBounds().getCenter());
+				searchBuilding([{ name, location: feature.geometry }]);
 			});
 		}
 
