@@ -8,6 +8,7 @@
 
 	let L: any;
 	let gopherWayMap: any;
+	let dot: any;
 	let session = authClient.useSession();
 	let searchQuery = $state('');
 	let routesOpen = $state(false);
@@ -105,7 +106,8 @@
 		});
 
 		gopherWayMap.on('locationfound', (event) => {
-			L.circleMarker(event.latlng, { interactive: false }).addTo(gopherWayMap);
+			if (dot) dot.setLatLng(event.latlng);
+			else dot = L.circleMarker(event.latlng, { interactive: false }).addTo(gopherWayMap);
 		});
 
 		gopherWayMap.on('click', deselectBuilding);
